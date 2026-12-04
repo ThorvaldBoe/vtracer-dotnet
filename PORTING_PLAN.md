@@ -44,3 +44,9 @@ No C# implementation yet; no CLI, Python, Node, or web wrapper; no image decodin
 ## QA approach
 
 Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity.
+
+
+## License readiness proposal
+
+Working profile: MIT OR Apache-2.0, matching the pinned VTracer workspace declaration. The pinned root LICENSE contains MIT text, but no core LICENSE-APACHE; the Apache text is webapp-scoped. Resolve this discrepancy before publishing a target license file. Preserve applicable notices for the VisionCortex, flo_curves 0.8.0, and roots 0.0.8 dependency chain.
+Pinned evidence: [workspace manifest](https://github.com/visioncortex/vtracer/blob/f045d9e93ad89cbd0339d998a5337d3c8d937a75/Cargo.toml), [core crate manifest](https://github.com/visioncortex/vtracer/blob/f045d9e93ad89cbd0339d998a5337d3c8d937a75/crates/vtracer/Cargo.toml), [root MIT text](https://github.com/visioncortex/vtracer/blob/f045d9e93ad89cbd0339d998a5337d3c8d937a75/LICENSE). This is a proposal, not a legal conclusion.
