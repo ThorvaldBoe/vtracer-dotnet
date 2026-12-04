@@ -1,0 +1,5 @@
+This repository's port code is available under either the MIT License or Apache License, Version 2.0, at your option. The full texts are in LICENSE-MIT and LICENSE-APACHE.
+
+Third-party components retain their own licenses and notices. See THIRD_PARTY_NOTICES.md.
+
+The VTracer 1.0.0 source manifest declares MIT OR Apache-2.0. Its pinned repository root contains MIT text but no root Apache text; this target includes the standard Apache-2.0 text to reflect the declared profile. See PORTING_PLAN.md for source evidence.
