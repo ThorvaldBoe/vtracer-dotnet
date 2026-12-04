@@ -7,7 +7,16 @@ Baseline: release tag 1.0.0, commit f045d9e93ad89cbd0339d998a5337d3c8d937a75.
 VTracer converts decoded raster color images into SVG through a staged, extensible pipeline. The core has color fitting, composition, configuration, errors, curve fitting, frontends, intermediate representations, mosaic composition, optimization, pipeline orchestration, progress, cached sessions, geometry simplification, and SVG serialization. Image decoding belongs to wrappers, not the core library.
 
 ## Initial source scope
-Source-code snapshot (recheck against the recorded tag): 3,900 production LOC, 2,653 test LOC, 87 tests.
+Original supplied snapshot (counting method unspecified): 3,900 production LOC, 2,653 test LOC, 87 tests.
+
+Rechecked Rust source inventory at the pinned tag using raw physical line counts:
+
+| Source area | Rust files | Physical lines |
+|---|---:|---:|
+| `crates/vtracer/src/` | 29 | 6,420 |
+| `crates/vtracer/tests/` | 11 | 2,313 |
+
+The static test-attribute count for the library crate is 87 (31 under `src/`, 56 under `tests/`). Physical lines include blank lines, comments, documentation, and inline unit tests; this is a transparent file-line inventory, not normalized production/test SLOC. Test attributes were counted statically; the Rust suite was not run. Six additional test attributes in other workspace crates are outside this library scope.
 
 Use the Rust tests as behavioral QA: preserve segmentation, color, geometry, and output edge cases; port fixtures and assertions; compare SVG structure and rendered results where applicable; set explicit image and numeric tolerances. The matching suite guides port parity but is not proof of C# correctness.
 
