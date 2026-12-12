@@ -23,10 +23,32 @@ Use the Rust tests as behavioral QA: preserve segmentation, color, geometry, and
 ## Dependencies and duplicated versions
 VTracer directly uses flo_curves 0.8.0. VisionCortex 0.9.3 in the same stack uses flo_curves 0.3.1, which depends on roots 0.0.6; flo_curves 0.8.0 uses roots 0.0.8. Keep both curve and root baselines distinct pending API and behavior comparison.
 
+## Cross-project roadmap
+
+This section is the high-level roadmap for the four .NET repositories. Each repository's `PORTING_PLAN.md` remains the detailed record of its source baseline, API coverage, parity evidence, and open technical issues. Update this roadmap when a phase changes state or the dependency/runtime direction changes.
+
+| Phase | Status | Exit condition |
+|---|---|---|
+| 1. Pin upstream baselines, map dependency surfaces, and record licenses/notices | Complete for the current port scope; keep records current as code is added | Every ported component has an identified source version/commit and its applicable notices are represented in the distribution plan |
+| 2. Complete Roots.NET for the dependency surface | Complete per project status | Both versioned APIs needed by the stack are available and their source-derived checks pass |
+| 3. Complete Flow Curves.NET for the first VisionCortex/VTracer build | Complete for the current consumer scope; full upstream parity remains deferred | Required APIs for the current 0.3.1 and 0.8.0 dependency arrangement are available; after harmonization, simplify versioned APIs where the consumers no longer need them |
+| 4. Finish VisionCortex.NET | In progress | Required VisionCortex modules and consumer-facing behavior are implemented and validated against the pinned Rust baseline |
+| 5. Finish VTracer.NET against the current dependency arrangement | In progress | VTracer pipeline stages are implemented and validated against its pinned Rust baseline; the combined .NET solution builds with all dependencies |
+| 6. Harmonize the Flow Curves dependency used by VisionCortex.NET and VTracer.NET | Planned after the first combined build | Choose a target version based on API/behavior compatibility, migrate VisionCortex, decide whether versioned APIs can be simplified, update dependency and attribution records, then validate both consumers together |
+| 7. Move the .NET projects from .NET 8 to .NET 10 | Planned after the dependency stack is working | All four solutions target the selected .NET 10 target framework and their documented validation passes |
+| 8. Prepare the release surface | Planned | Review package metadata, public APIs, examples, attribution/license files, and end-to-end validation for the intended distribution |
+
+The immediate objective is the first combined VTracer build using the currently ported dependency surfaces. Keep the Flow Curves version choice open until that build and the compatibility review provide evidence; the candidate should be recorded before changing VisionCortex. Defer Flow Curves' remaining full-parity work unless it blocks a required consumer API or a later compatibility decision.
+
+Cross-project decisions to preserve:
+- Keep the 0.3.1 and 0.8.0 Flow Curves baselines, and their corresponding Roots baselines, distinguishable until the harmonization phase is complete.
+- Preserving the original Rust version split is not a goal by itself. After the first combined build, converge dependencies and simplify or remove versioned .NET API surfaces where compatibility evidence and VTracer/VisionCortex needs support it; retain source provenance and required notices for adapted code.
+- Treat a dependency-version change as both an API and behavior migration; update the project reference, parity evidence, source provenance, and third-party notices together.
+- Keep .NET 10 as a separate migration after the first complete stack build so failures remain attributable to one change at a time.
+
 ## Licensing and attribution
 The target applies MIT OR Apache-2.0, following the pinned VTracer workspace declaration inherited by the core crate. The pinned root contains MIT text but no core LICENSE-APACHE; this target includes the standard Apache-2.0 text and records that source packaging gap. The dependency graph's separate notices and version duplication are documented in THIRD_PARTY_NOTICES.md.
 
-## Proposed C# structure
 ## Proposed C# structure
 - src/VTracer/: public configuration, pipeline contracts, intermediate representations, stages, and errors.
 - tests/VTracer.Tests/: behavioral tests, fixtures, and SVG/render comparisons.
@@ -36,7 +58,7 @@ The target applies MIT OR Apache-2.0, following the pinned VTracer workspace dec
 ## Milestones
 1. [x] Inventory public API, modules, fixtures, and licensing/attribution.
 2. [x] Map core public contracts and dependency boundary; use VisionCortex 0.9.3 types for image, color, and point geometry. flo_curves 0.8.0 remains the direct VTracer curve-fitting dependency while VisionCortex carries its own flo_curves 0.3.1 behavior.
-3. [in progress] Port data models and deterministic stages with focused parity tests. Implemented slices add configuration/presets and segment keys, the segmentation/vector IR, fixed/adaptive binary and hierarchical color-cluster frontends, identity/fixed-palette/adjacent-layer color fitters, direct flo_curves curve simplification, coordinate quantization and geometry cleanup, cancellation/progress contracts, SVG serialization, and end-to-end stacked pixel/polygon/spline paths with separate segment/finish entry points.
+3. [in progress] Port data models and deterministic stages with focused parity tests. Implemented slices add configuration/presets and segment keys, the segmentation/vector IR, fixed/adaptive binary, hierarchical color-cluster, and watershed frontends, identity/fixed-palette/adjacent-layer color fitters, direct flo_curves curve simplification, coordinate quantization and geometry cleanup, cancellation/progress contracts, SVG serialization, and end-to-end stacked pixel/polygon/spline paths with separate segment/finish entry points.
 4. Port segmentation/composition, curve fitting, optimization, and SVG output.
 5. Compare C# behavior to Rust expectations and document intentional differences.
 
@@ -48,9 +70,9 @@ Use the matching Rust release tests as behavioral reference while porting. Trans
 
 ## Current implementation status
 
-The initial .NET solution and test project are present. Configuration defaults/presets/segment keys, the public segmentation and vector IR, fixed/adaptive binary and hierarchical color-cluster frontends, identity/fixed-palette/adjacent-layer color fitters, direct flo_curves curve simplification, quantization and cleanup optimizers, SVG path encoding, cancellation/progress contracts, and end-to-end stacked pixel/polygon/spline paths are implemented. Automatic palette selection, watershed clustering, and mosaic composition remain pending. All 32 authored C# tests passed in a temporary validation project that compiled the VTracer sources against the existing VisionCortex and flo_curves assemblies. The standard project restore/build remains blocked by the sibling VisionCortex checkout: its untracked `ShapeEncoding.cs` has an invalid semicolon after the `Seq` accessor (CS1597 at line 15), and restore attempts to write into its read-only `obj` directory. That checkout and the temporary validation project were not changed or retained.
+The initial .NET solution and test project are present. Configuration defaults/presets/segment keys, the public segmentation and vector IR, fixed/adaptive binary, hierarchical color-cluster, and watershed frontends, identity/fixed-palette/adjacent-layer color fitters, direct flo_curves curve simplification, quantization and cleanup optimizers, SVG path encoding, cancellation/progress contracts, and end-to-end stacked pixel/polygon/spline paths are implemented. The watershed port builds a deterministic minimum spanning tree with volume persistence, supports cached detail cuts, and merges small regions. It still lacks upstream boundary snapping and intermediate ancestor layers. Automatic palette selection and mosaic composition remain pending. All 36 authored C# tests passed in a temporary validation project that compiled the VTracer sources against the existing VisionCortex and flo_curves assemblies. The standard project restore/build remains blocked by the sibling VisionCortex checkout: its untracked `ShapeEncoding.cs` has an invalid semicolon after the `Seq` accessor (CS1597 at line 15), and restore attempts to write into its read-only `obj` directory. That checkout and the temporary validation project were not changed or retained.
 
 
 ## License and notice files applied
 
-Applied profile: MIT OR Apache-2.0. The repository now contains LICENSE and THIRD_PARTY_NOTICES.md, plus LICENSE-MIT and LICENSE-APACHE. The notice file records the pinned source evidence and third-party material that must be carried forward. No C# implementation has been added.
+Applied profile: MIT OR Apache-2.0. The repository contains LICENSE and THIRD_PARTY_NOTICES.md, plus LICENSE-MIT and LICENSE-APACHE. The notice file records the pinned source evidence and third-party material that must be carried forward; update it when the implemented dependency stack changes.

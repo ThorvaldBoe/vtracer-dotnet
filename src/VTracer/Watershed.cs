@@ -1,0 +1,220 @@
+using VisionCortex;
+
+namespace VTracer;
+
+/// <summary>Hierarchical watershed segmentation based on a minimum spanning tree of the pixel grid.</summary>
+public sealed class WatershedFrontend : IFrontend
+{
+    public uint Detail { get; set; } = 128;
+    public int MinArea { get; set; } = 16;
+
+    public Segmentation Segment(ColorImage image) => WatershedHierarchy.Build(image).Cut(image, Detail, MinArea);
+
+    public Segmentation SegmentWithProgress(ColorImage image, PipelineContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        context.Check();
+        context.Report(Phase.Segment, 0f);
+        var result = Segment(image);
+        context.Check();
+        context.Report(Phase.Segment, 1f);
+        return result;
+    }
+}
+
+/// <summary>Reusable image-dependent watershed tree. Call <see cref="Cut"/> to produce detail-specific segmentations.</summary>
+public sealed class WatershedHierarchy
+{
+    private readonly int _width;
+    private readonly int _height;
+    private readonly (int A, int B)[] _edges;
+    private readonly ulong[] _persistence;
+    private readonly int[] _order;
+
+    private WatershedHierarchy(int width, int height, (int A, int B)[] edges, ulong[] persistence, int[] order)
+    {
+        _width = width; _height = height; _edges = edges; _persistence = persistence; _order = order;
+    }
+
+    public static WatershedHierarchy Build(ColorImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (image.Width == 0 || image.Height == 0) throw VTracerException.EmptyImage();
+        int w = image.Width, h = image.Height, n = checked(w * h);
+        if (n == 1) return new(w, h, [], [], []);
+
+        var candidates = new List<(int A, int B, byte Weight, int Id)>(checked((w - 1) * h + w * (h - 1)));
+        int id = 0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int p = y * w + x;
+                if (x + 1 < w) candidates.Add((p, p + 1, Difference(image.GetPixel(x, y), image.GetPixel(x + 1, y)), id++));
+                if (y + 1 < h) candidates.Add((p, p + w, Difference(image.GetPixel(x, y), image.GetPixel(x, y + 1)), id++));
+            }
+        candidates.Sort(static (a, b) => { int c = a.Weight.CompareTo(b.Weight); return c != 0 ? c : a.Id.CompareTo(b.Id); });
+
+        int nodes = checked(2 * n - 1), root = nodes - 1;
+        var parent = Enumerable.Repeat(-1, nodes).ToArray();
+        var altitude = new byte[nodes];
+        var children = new (int A, int B)[n - 1];
+        var mst = new (int A, int B)[n - 1];
+        var uf = new UnionFind(n);
+        var componentNode = Enumerable.Range(0, n).ToArray();
+        int next = n, k = 0;
+        foreach (var edge in candidates)
+        {
+            int a = uf.Find(edge.A), b = uf.Find(edge.B);
+            if (a == b) continue;
+            children[k] = (componentNode[a], componentNode[b]);
+            mst[k] = (edge.A, edge.B);
+            altitude[next] = edge.Weight;
+            parent[componentNode[a]] = next; parent[componentNode[b]] = next;
+            uf.Link(a, b); componentNode[a] = next++;
+            k++;
+        }
+        var area = new ulong[nodes];
+        Array.Fill(area, 1UL, 0, n);
+        var volume = new ulong[nodes];
+        for (int i = 0; i < root; i++)
+        {
+            int p = parent[i];
+            area[p] += area[i];
+            volume[i] = checked(volume[i] + area[i] * (ulong)(altitude[p] - altitude[i]));
+            volume[p] += volume[i];
+        }
+        var corrected = (ulong[])volume.Clone();
+        for (int i = n; i < nodes; i++)
+            if (i != root && altitude[i] == altitude[parent[i]])
+                corrected[i] = Math.Max(corrected[children[i - n].A], corrected[children[i - n].B]);
+        var persistence = new ulong[n - 1];
+        for (int i = 0; i < persistence.Length; i++)
+            persistence[i] = Math.Min(corrected[children[i].A], corrected[children[i].B]);
+        var order = Enumerable.Range(0, n - 1).OrderBy(i => persistence[i]).ThenBy(i => i).ToArray();
+        return new(w, h, mst, persistence, order);
+    }
+
+    public Segmentation Cut(ColorImage image, uint detail, int minArea = 0)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (image.Width != _width || image.Height != _height) throw new ArgumentException("Image dimensions do not match the cached hierarchy.", nameof(image));
+        if (minArea < 0) throw new ArgumentOutOfRangeException(nameof(minArea));
+        int n = checked(_width * _height);
+        var uf = new UnionFind(n);
+        if (_edges.Length > 0)
+        {
+            int target = Math.Clamp((int)Math.Min(Math.Round(Math.Pow(2.0, detail / 25.5)), int.MaxValue), 1, _edges.Length);
+            ulong level = _persistence[_order[_order.Length - target]];
+            foreach (int k in _order)
+            {
+                if (_persistence[k] > level) break;
+                uf.Link(uf.Find(_edges[k].A), uf.Find(_edges[k].B));
+            }
+        }
+        var compact = new Dictionary<int, int>();
+        var labels = new int[n];
+        var areas = new List<int>();
+        var sums = new List<long[]>();
+        for (int p = 0; p < n; p++)
+        {
+            int r = uf.Find(p);
+            if (!compact.TryGetValue(r, out int region))
+            {
+                region = compact.Count; compact.Add(r, region); areas.Add(0); sums.Add(new long[3]);
+            }
+            labels[p] = region; areas[region]++;
+            var c = image.GetPixel(p % _width, p / _width);
+            sums[region][0] += c.R; sums[region][1] += c.G; sums[region][2] += c.B;
+        }
+        if (minArea > 1 && areas.Count > 1)
+        {
+            var regionUf = new UnionFind(areas.Count);
+            var adjacency = new List<(int A, int B)>();
+            for (int p = 0; p < n; p++)
+            {
+                int x = p % _width, y = p / _width;
+                if (x + 1 < _width && labels[p] != labels[p + 1]) adjacency.Add((labels[p], labels[p + 1]));
+                if (y + 1 < _height && labels[p] != labels[p + _width]) adjacency.Add((labels[p], labels[p + _width]));
+            }
+            while (true)
+            {
+                var best = new (long Difference, int Target)[areas.Count];
+                Array.Fill(best, (long.MaxValue, -1));
+                foreach (var (left, right) in adjacency)
+                {
+                    int a = regionUf.Find(left), b = regionUf.Find(right);
+                    if (a == b) continue;
+                    Consider(a, b); Consider(b, a);
+                }
+                bool merged = false;
+                for (int region = 0; region < areas.Count; region++)
+                {
+                    if (regionUf.Find(region) != region || areas[region] >= minArea || best[region].Target < 0) continue;
+                    int target = regionUf.Find(best[region].Target);
+                    if (target == region) continue;
+                    regionUf.Link(target, region);
+                    areas[target] += areas[region];
+                    for (int channel = 0; channel < 3; channel++) sums[target][channel] += sums[region][channel];
+                    merged = true;
+                }
+                if (!merged) break;
+                for (int p = 0; p < n; p++) labels[p] = regionUf.Find(labels[p]);
+
+                void Consider(int small, int neighbor)
+                {
+                    if (areas[small] >= minArea) return;
+                    long difference = 0;
+                    for (int channel = 0; channel < 3; channel++)
+                        difference += Math.Abs(sums[small][channel] / areas[small] - sums[neighbor][channel] / areas[neighbor]);
+                    if (difference < best[small].Difference || difference == best[small].Difference && neighbor < best[small].Target)
+                        best[small] = (difference, neighbor);
+                }
+            }
+            var remap = new Dictionary<int, int>();
+            for (int p = 0; p < n; p++)
+            {
+                int root = labels[p];
+                if (!remap.TryGetValue(root, out int compactId)) { compactId = remap.Count; remap.Add(root, compactId); }
+                labels[p] = compactId;
+            }
+            areas = Enumerable.Range(0, remap.Count).Select(_ => 0).ToList();
+            sums = Enumerable.Range(0, remap.Count).Select(_ => new long[3]).ToList();
+            for (int p = 0; p < n; p++)
+            {
+                int region = labels[p]; areas[region]++;
+                var c = image.GetPixel(p % _width, p / _width);
+                sums[region][0] += c.R; sums[region][1] += c.G; sums[region][2] += c.B;
+            }
+        }
+        var segmentation = new Segmentation((uint)_width, (uint)_height);
+        var canvas = new BinaryImage(_width, _height);
+        for (int y = 0; y < _height; y++) for (int x = 0; x < _width; x++) canvas.SetPixel(x, y, true);
+        segmentation.Layers.Add(new Layer(Paint.Solid(Mean(Enumerable.Range(0, areas.Count), areas, sums)), new RegionMask(canvas, default)));
+        if (areas.Count == 1) return segmentation;
+        for (int region = 0; region < areas.Count; region++)
+        {
+            var points = Enumerable.Range(0, n).Where(p => labels[p] == region).ToArray();
+            int x0 = points.Min(p => p % _width), x1 = points.Max(p => p % _width);
+            int y0 = points.Min(p => p / _width), y1 = points.Max(p => p / _width);
+            var mask = new BinaryImage(x1 - x0 + 1, y1 - y0 + 1);
+            foreach (int p in points) mask.SetPixel(p % _width - x0, p / _width - y0, true);
+            segmentation.Layers.Add(new Layer(Paint.Solid(Mean([region], areas, sums)), new RegionMask(mask, new PointI32(x0, y0))));
+        }
+        return segmentation;
+    }
+
+    private static Color Mean(IEnumerable<int> regions, List<int> areas, List<long[]> sums)
+    {
+        long area = 0, r = 0, g = 0, b = 0;
+        foreach (int i in regions) { area += areas[i]; r += sums[i][0]; g += sums[i][1]; b += sums[i][2]; }
+        return new((byte)(r / area), (byte)(g / area), (byte)(b / area));
+    }
+    private static byte Difference(Color a, Color b) => (byte)Math.Max(Math.Abs(a.R - b.R), Math.Max(Math.Abs(a.G - b.G), Math.Abs(a.B - b.B)));
+
+    private sealed class UnionFind(int count)
+    {
+        private readonly int[] _parent = Enumerable.Range(0, count).ToArray();
+        public int Find(int x) { while (_parent[x] != x) { _parent[x] = _parent[_parent[x]]; x = _parent[x]; } return x; }
+        public void Link(int a, int b) { if (a != b) _parent[b] = a; }
+    }
+}

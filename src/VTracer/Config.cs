@@ -114,6 +114,7 @@ public sealed class Config
                 LayerDifference = this.LayerDifference,
                 GoodMinArea = SpeckleArea,
             },
+            Clustering.Watershed => new WatershedFrontend { Detail = WatershedDetail, MinArea = checked((int)SpeckleArea) },
             _ => throw VTracerException.Unsupported($"clustering mode {Clustering}"),
         };
         IColorFitter[] fitters = Palette.Count > 0
