@@ -34,10 +34,61 @@ public sealed class AutoQuantizeTests
         Assert.IsType<MergeAdjacent>(pipeline.ColorFitters[1]);
     }
 
+    [Fact]
+    public void ThinInkIsAddedOnlyWhenPooledCoverageReachesOnePercent()
+    {
+        var below = InkBars(9);
+        var above = InkBars(10);
+        var belowPalette = new AutoQuantize(4).Palette(below);
+        var abovePalette = new AutoQuantize(4).Palette(above);
+
+        Assert.Single(belowPalette);
+        Assert.Equal(2, abovePalette.Count);
+        Assert.Equal(Color.White, abovePalette[0]);
+        Assert.Equal(Color.Black, abovePalette[1]);
+    }
+
+    [Fact]
+    public void BoundaryBlendDoesNotWinAPaletteSlotButSolidPatchDoes()
+    {
+        var seam = new Segmentation(20, 20);
+        seam.Layers.Add(RectangleLayer(Color.Red, 0, 0, 9, 20));
+        seam.Layers.Add(RectangleLayer(new Color(0, 0, 255), 10, 0, 10, 20));
+        seam.Layers.Add(RectangleLayer(new Color(128, 0, 128), 9, 0, 1, 20));
+        var seamPalette = new AutoQuantize(8).Palette(seam);
+        Assert.Equal(2, seamPalette.Count);
+        Assert.Contains(Color.Red, seamPalette);
+        Assert.Contains(new Color(0, 0, 255), seamPalette);
+
+        var patch = new Segmentation(20, 20);
+        patch.Layers.Add(FullLayer(Color.Red, 20, 20));
+        patch.Layers.Add(RectangleLayer(new Color(0, 0, 255), 10, 0, 10, 20));
+        patch.Layers.Add(RectangleLayer(new Color(128, 0, 128), 3, 3, 4, 4));
+        var patchPalette = new AutoQuantize(8).Palette(patch);
+        Assert.Contains(new Color(128, 0, 128), patchPalette);
+    }
+
     private static Layer FullLayer(Color color, int width, int height)
     {
         var mask = new BinaryImage(width, height);
         for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) mask.SetPixel(x, y, true);
         return new Layer(Paint.Solid(color), new RegionMask(mask, default));
+    }
+
+    private static Layer RectangleLayer(Color color, int x, int y, int width, int height)
+    {
+        var mask = new BinaryImage(width, height);
+        for (int py = 0; py < height; py++) for (int px = 0; px < width; px++) mask.SetPixel(px, py, true);
+        return new Layer(Paint.Solid(color), new RegionMask(mask, new PointI32(x, y)));
+    }
+
+    private static Segmentation InkBars(int count)
+    {
+        var image = new ColorImage(320, 192);
+        for (int y = 0; y < image.Height; y++)
+            for (int x = 0; x < image.Width; x++) image.SetPixel(x, y, Color.White);
+        for (int line = 0; line < count; line++)
+            for (int x = 128; x < 192; x++) image.SetPixel(x, 28 + line * 12, Color.Black);
+        return new Config { ColorPrecision = 8, FilterSpeckle = 0, LayerDifference = 0 }.Build().Segment(image);
     }
 }
