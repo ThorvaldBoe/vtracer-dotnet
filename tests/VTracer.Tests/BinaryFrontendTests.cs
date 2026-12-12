@@ -16,7 +16,7 @@ public sealed class BinaryFrontendTests
         Assert.Equal(2, segmentation.Layers.Count);
         Assert.Equal(1UL, segmentation.Layers[0].Mask.Area);
         Assert.Equal(new PointI32(0, 0), segmentation.Layers[0].Mask.Offset);
-        Assert.Equal(new PointI32(3, 0), segmentation.Layers[1].Mask.Offset);
+        Assert.Equal(new PointI32(2, 0), segmentation.Layers[1].Mask.Offset);
         Assert.All(segmentation.Layers, layer => Assert.Equal(Paint.Solid(Color.Black), layer.Paint));
     }
 

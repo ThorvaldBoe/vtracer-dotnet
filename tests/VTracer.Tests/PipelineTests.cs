@@ -1,0 +1,59 @@
+using VisionCortex;
+using Xunit;
+
+namespace VTracer.Tests;
+
+public sealed class PipelineTests
+{
+    [Fact]
+    public void BinaryPixelPipelineProducesSvgAndReportsStages()
+    {
+        var config = new Config
+        {
+            Clustering = Clustering.Binary,
+            FilterSpeckle = 0,
+            Mode = FitMode.Pixel,
+            Optimize = 0,
+        };
+        var image = new ColorImage(1, 1);
+        image.SetPixel(0, 0, Color.Black);
+        var pipeline = config.Build();
+        var progress = new List<Progress>();
+        var svg = pipeline.Writer.Write(pipeline.RunWithProgress(image, new CancelToken(), progress.Add));
+
+        Assert.Contains("width=\"1\" height=\"1\"", svg);
+        Assert.Contains("<path d=\"M0,0L1,0L1,1L0,1Z\" fill=\"#000000\"/>", svg);
+        Assert.Contains(new Progress(Phase.Segment, 1), progress);
+        Assert.Contains(new Progress(Phase.Compose, 1), progress);
+        Assert.Contains(new Progress(Phase.Optimize, 1), progress);
+    }
+
+    [Fact]
+    public void FinishKeepsTheCachedSegmentationUnmodified()
+    {
+        var config = new Config { Clustering = Clustering.Binary, FilterSpeckle = 0, Mode = FitMode.Pixel };
+        var image = new ColorImage(1, 1);
+        image.SetPixel(0, 0, Color.Black);
+        var pipeline = config.Build();
+        var segmentation = pipeline.Segment(image);
+
+        var first = pipeline.Finish(segmentation);
+        var second = pipeline.Finish(segmentation);
+
+        Assert.Single(first.Shapes);
+        Assert.Single(second.Shapes);
+        Assert.Single(segmentation.Layers);
+    }
+
+    [Fact]
+    public void CancellationIsObservedBeforeSegmentationStarts()
+    {
+        var token = new CancelToken();
+        token.Cancel();
+        var pipeline = new Config { Clustering = Clustering.Binary, FilterSpeckle = 0, Mode = FitMode.Pixel }.Build();
+
+        var error = Assert.Throws<VTracerException>(() => pipeline.RunWithProgress(new ColorImage(1, 1), token));
+
+        Assert.Equal(ErrorKind.Cancelled, error.Kind);
+    }
+}

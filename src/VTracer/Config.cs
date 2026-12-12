@@ -92,6 +92,34 @@ public sealed class Config
     public ulong SpeckleArea => checked(FilterSpeckle * FilterSpeckle);
     public SegmentKey SegmentKey() => new(this);
 
+    /// <summary>Assembles the currently ported stages into a runnable pipeline.</summary>
+    public Pipeline Build()
+    {
+        if (Clustering != Clustering.Binary)
+            throw VTracerException.Unsupported($"clustering mode {Clustering}");
+        if (Hierarchical != Hierarchical.Stacked)
+            throw VTracerException.Unsupported($"hierarchical mode {Hierarchical}");
+        if (Mode == FitMode.Spline)
+            throw VTracerException.Unsupported("spline fitting");
+        if (Palette.Count != 0 || MaxColors.HasValue)
+            throw VTracerException.Unsupported("palette color fitting");
+
+        var frontend = new BinaryFrontend
+        {
+            Threshold = BinaryAdaptive ? new Threshold.Adaptive(BinaryAdaptiveWindow, BinaryAdaptiveT)
+                : new Threshold.Fixed(BinaryThreshold),
+            MinArea = SpeckleArea,
+        };
+        var fitters = new IColorFitter[] { new Identity() };
+        var writer = new SvgWriter
+        {
+            Relative = Optimize != 0,
+            Shorthands = Optimize > 1,
+            Precision = PathPrecision,
+        };
+        return new Pipeline(frontend, fitters, Mode, writer);
+    }
+
     public static Clustering ParseClustering(string value) => value switch
     {
         "color-cluster" or "colorcluster" or "color" => Clustering.ColorCluster,

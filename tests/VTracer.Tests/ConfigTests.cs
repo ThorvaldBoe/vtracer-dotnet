@@ -73,4 +73,12 @@ public sealed class ConfigTests
         var error = Assert.Throws<FormatException>(() => Config.ParseFitMode("smooth"));
         Assert.Equal("unknown fit mode smooth", error.Message);
     }
+
+    [Fact]
+    public void BuildReportsModesThatAreNotPortedYet()
+    {
+        var error = Assert.Throws<VTracerException>(() => new Config().Build());
+        Assert.Equal(ErrorKind.Unsupported, error.Kind);
+        Assert.Equal("unsupported: clustering mode ColorCluster", error.Message);
+    }
 }
