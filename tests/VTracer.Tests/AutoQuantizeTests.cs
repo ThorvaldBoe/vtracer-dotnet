@@ -87,6 +87,53 @@ public sealed class AutoQuantizeTests
     }
 
     [Fact]
+    public void RepeatedBoundaryBlendsStayOutOfThePalette()
+    {
+        var image = new ColorImage(320, 192);
+        for (int y = 0; y < image.Height; y++)
+            for (int x = 0; x < image.Width; x++)
+            {
+                int column = x % 40;
+                Color color = column is 0 or 20 ? new Color(128, 0, 128)
+                    : column < 20 ? Color.Red : new Color(0, 0, 255);
+                image.SetPixel(x, y, color);
+            }
+        var segmentation = new Config
+        {
+            ColorPrecision = 8,
+            FilterSpeckle = 0,
+            LayerDifference = 0,
+        }.Build().Segment(image);
+
+        var palette = new AutoQuantize(12).Palette(segmentation);
+
+        Assert.Equal(2, palette.Count);
+        Assert.Contains(Color.Red, palette);
+        Assert.Contains(new Color(0, 0, 255), palette);
+        Assert.DoesNotContain(new Color(128, 0, 128), palette);
+    }
+
+    [Fact]
+    public void ThinStrokesNeedInteriorPixelsOrOnePercentInkSupport()
+    {
+        Segmentation Stroke(int height)
+        {
+            var segmentation = new Segmentation(320, 192);
+            segmentation.Layers.Add(FullLayer(Color.White, 320, 192));
+            segmentation.Layers.Add(RectangleLayer(Color.Black, 96, 80, 128, height));
+            return segmentation;
+        }
+
+        var onePixel = new AutoQuantize(12).Palette(Stroke(1));
+        var twoPixels = new AutoQuantize(12).Palette(Stroke(2));
+        var threePixels = new AutoQuantize(12).Palette(Stroke(3));
+
+        Assert.Equal(new[] { Color.White }, onePixel);
+        Assert.Equal(new[] { Color.White }, twoPixels);
+        Assert.Contains(Color.Black, threePixels);
+    }
+
+    [Fact]
     public void EmptySegmentationProducesNoPalette()
     {
         Assert.Empty(new AutoQuantize(8).Palette(new Segmentation(0, 0)));
