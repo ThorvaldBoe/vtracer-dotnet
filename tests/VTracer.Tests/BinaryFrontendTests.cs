@@ -60,10 +60,64 @@ public sealed class BinaryFrontendTests
         Assert.Equal(2UL, new BinaryFrontend { Threshold = new Threshold.Adaptive(1, -20) }.Segment(allGray).Layers[0].Mask.Area);
     }
 
+    [Fact]
+    public void RaisingFixedThresholdSelectsMoreOfTheCanvas()
+    {
+        var image = MakeImage(60, 20, (x, _) => (x / 20) switch
+        {
+            0 => new Color(80, 80, 80),
+            1 => new Color(130, 130, 130),
+            _ => new Color(180, 180, 180),
+        });
+        ulong Area(byte value) => new BinaryFrontend { Threshold = new Threshold.Fixed(value) }
+            .Segment(image).Layers.Aggregate(0UL, static (sum, layer) => sum + layer.Mask.Area);
+
+        ulong low = Area(100), middle = Area(150), high = Area(200);
+
+        Assert.True(low < middle && middle < high, $"threshold areas should increase, got {low}, {middle}, {high}");
+        Assert.Equal(60UL * 20, high);
+    }
+
+    [Fact]
+    public void AdaptiveThresholdFindsMarksAcrossUnevenLighting()
+    {
+        const int width = 80, height = 40;
+        int Background(int x) => 70 + x * 140 / (width - 1);
+        bool IsMark(int x, int y) => (x is >= 16 and < 22 && y is >= 17 and < 23)
+            || (x is >= 60 and < 66 && y is >= 17 and < 23);
+        var image = MakeImage(width, height, (x, y) =>
+        {
+            byte value = (byte)Background(x);
+            if (IsMark(x, y)) value = (byte)Math.Max(value - 40, 0);
+            return new Color(value, value, value);
+        });
+
+        var fixedResult = new BinaryFrontend { Threshold = new Threshold.Fixed(128), MinArea = 4 }.Segment(image);
+        ulong fixedArea = fixedResult.Layers.Aggregate(0UL, static (sum, layer) => sum + layer.Mask.Area);
+        bool fixedFindsBrightSide = fixedResult.Layers.Any(layer => layer.Mask.Offset.X >= width / 2);
+        var adaptiveResult = new BinaryFrontend { Threshold = new Threshold.Adaptive(21, 15), MinArea = 4 }.Segment(image);
+        ulong adaptiveArea = adaptiveResult.Layers.Aggregate(0UL, static (sum, layer) => sum + layer.Mask.Area);
+        bool adaptiveFindsLeft = adaptiveResult.Layers.Any(layer => layer.Mask.Offset.X < width / 2);
+        bool adaptiveFindsRight = adaptiveResult.Layers.Any(layer => layer.Mask.Offset.X >= width / 2);
+
+        Assert.False(fixedFindsBrightSide);
+        Assert.True(adaptiveFindsLeft && adaptiveFindsRight);
+        Assert.True(adaptiveArea > 0);
+        Assert.True(adaptiveArea * 3 < fixedArea, $"adaptive {adaptiveArea} should be much smaller than fixed {fixedArea}");
+    }
+
     private static ColorImage Image(params Color[] colors)
     {
         var image = new ColorImage(colors.Length, 1);
         for (var x = 0; x < colors.Length; x++) image.SetPixel(x, 0, colors[x]);
+        return image;
+    }
+
+    private static ColorImage MakeImage(int width, int height, Func<int, int, Color> colorAt)
+    {
+        var image = new ColorImage(width, height);
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++) image.SetPixel(x, y, colorAt(x, y));
         return image;
     }
 }
