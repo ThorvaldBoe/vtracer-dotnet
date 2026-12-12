@@ -3,7 +3,7 @@ using VisionCortex;
 namespace VTracer;
 
 /// <summary>A built VTracer pipeline for segmentation, geometry creation, and SVG output.</summary>
-public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, FitParams fitParams, IReadOnlyList<ICurvePass> curvePasses, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer, Hierarchical compositingMode = Hierarchical.Stacked, int mergeDifference = 16)
+public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, FitParams fitParams, IReadOnlyList<ICurvePass> curvePasses, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer, Hierarchical compositingMode = Hierarchical.Stacked, int mergeDifference = 16, ICurveFitter? curveFitter = null)
 {
     public IFrontend Frontend { get; } = frontend ?? throw new ArgumentNullException(nameof(frontend));
     public IReadOnlyList<IColorFitter> ColorFitters { get; } = colorFitters ?? throw new ArgumentNullException(nameof(colorFitters));
@@ -14,6 +14,7 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
     public SvgWriter Writer { get; } = writer ?? throw new ArgumentNullException(nameof(writer));
     public Hierarchical CompositingMode { get; } = compositingMode;
     public int MergeDifference { get; } = mergeDifference;
+    public ICurveFitter? CurveFitter { get; } = curveFitter;
 
     public VectorDoc Run(ColorImage image) => RunWithProgress(image, new CancelToken());
 
@@ -72,68 +73,14 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
         if (CompositingMode == Hierarchical.Cutout)
             return MosaicComposer.Compose(segmentation, FitMode, FitParams, MergeDifference, CurvePasses);
         var doc = new VectorDoc(segmentation.Width, segmentation.Height);
+        var fitter = CurveFitter ?? new VisionCortexCurveFitter(FitMode, FitParams);
         foreach (var layer in segmentation.Layers)
         {
-            var mode = FitMode switch
-            {
-                FitMode.Pixel => PathSimplifyMode.None,
-                FitMode.Polygon => PathSimplifyMode.Polygon,
-                FitMode.Spline => PathSimplifyMode.Spline,
-                _ => throw new ArgumentOutOfRangeException(),
-            };
-            // ImageToCompoundPath expects one connected foreground component. A
-            // palette fit can union non-adjacent layers into a mask with several
-            // islands; trace each island so a merge never drops later contours.
-            foreach (var component in layer.Mask.Image.ToClusters(diagonal: false).Items)
-            {
-                var offset = new PointI32(checked(layer.Mask.Offset.X + component.Rect.Left),
-                    checked(layer.Mask.Offset.Y + component.Rect.Top));
-                var compound = Cluster.ImageToCompoundPath(offset, component.ToBinaryImage(), mode,
-                    FitParams.CornerThresholdRadians, FitParams.LengthThreshold, FitParams.MaxIterations,
-                    FitParams.SpliceThresholdRadians);
-                var multiPath = new MultiPath();
-                foreach (var element in compound.Paths)
-                {
-                    switch (element)
-                    {
-                        case CompoundPathElement.IntegerPath integerPath:
-                            multiPath.Add(Polyline(integerPath.Value.Path.Select(static p => new PointF64(p.X, p.Y)).ToArray()));
-                            break;
-                        case CompoundPathElement.FloatPath floatPath:
-                            multiPath.Add(Polyline(floatPath.Value.Path.ToArray()));
-                            break;
-                        case CompoundPathElement.SplinePath splinePath:
-                            multiPath.Add(Beziers(splinePath.Value));
-                            break;
-                    }
-                }
-                if (!multiPath.IsEmpty) doc.Shapes.Add(new Shape(layer.Paint, multiPath));
-            }
+            var multiPath = new MultiPath();
+            foreach (var subPath in fitter.FitRegion(layer.Mask)) multiPath.Add(subPath);
+            if (!multiPath.IsEmpty) doc.Shapes.Add(new Shape(layer.Paint, multiPath));
         }
         return doc;
-    }
-
-    private static SubPath Polyline(IReadOnlyList<PointF64> points)
-    {
-        var subPath = new SubPath();
-        if (points.Count < 2) return subPath;
-        var pointCount = points.Count;
-        if (points[0] == points[^1]) pointCount--;
-        subPath.Commands.Add(new PathCmd.MoveTo(points[0]));
-        for (var i = 1; i < pointCount; i++) subPath.Commands.Add(new PathCmd.LineTo(points[i]));
-        subPath.Commands.Add(new PathCmd.Close());
-        return subPath;
-    }
-
-    private static SubPath Beziers(Spline spline)
-    {
-        var subPath = new SubPath();
-        if (spline.IsEmpty || (spline.Points.Count - 1) % 3 != 0) return subPath;
-        subPath.Commands.Add(new PathCmd.MoveTo(spline.Points[0]));
-        for (var i = 1; i + 2 < spline.Points.Count; i += 3)
-            subPath.Commands.Add(new PathCmd.CubicTo(spline.Points[i], spline.Points[i + 1], spline.Points[i + 2]));
-        subPath.Commands.Add(new PathCmd.Close());
-        return subPath;
     }
 
     private static Segmentation Clone(Segmentation source)

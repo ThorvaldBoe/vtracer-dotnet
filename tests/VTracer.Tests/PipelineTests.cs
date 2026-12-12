@@ -139,6 +139,24 @@ public sealed class PipelineTests
         Assert.True(sizes[2] <= sizes[0], $"optimization level 2 ({sizes[2]}) exceeded level 0 ({sizes[0]})");
     }
 
+    [Fact]
+    public void PipelineUsesAnInjectedRegionCurveFitter()
+    {
+        var fitter = new FixedCurveFitter();
+        var pipeline = new Pipeline(new BinaryFrontend(), [], FitMode.Pixel, default, [], [], new SvgWriter(),
+            curveFitter: fitter);
+        var segmentation = new Segmentation(1, 1);
+        var mask = new BinaryImage(1, 1);
+        mask.SetPixel(0, 0, true);
+        segmentation.Layers.Add(new Layer(Paint.Solid(Color.Black), new RegionMask(mask, default)));
+
+        var document = pipeline.Finish(segmentation);
+
+        Assert.True(fitter.WasCalled);
+        var move = Assert.IsType<PathCmd.MoveTo>(Assert.Single(document.Shapes).Path.SubPaths[0].Commands[0]);
+        Assert.Equal(new PointF64(7, 8), move.Point);
+    }
+
     private static ColorImage Checker(int width, int height)
     {
         var image = new ColorImage(width, height);
@@ -146,5 +164,21 @@ public sealed class PipelineTests
             for (int x = 0; x < width; x++)
                 image.SetPixel(x, y, (x / 6 + y / 6) % 2 == 0 ? new Color(210, 60, 60) : new Color(60, 90, 200));
         return image;
+    }
+
+    private sealed class FixedCurveFitter : ICurveFitter
+    {
+        public bool WasCalled { get; private set; }
+
+        public IReadOnlyList<SubPath> FitRegion(RegionMask mask)
+        {
+            WasCalled = true;
+            var path = new SubPath();
+            path.Commands.Add(new PathCmd.MoveTo(new PointF64(7, 8)));
+            path.Commands.Add(new PathCmd.LineTo(new PointF64(9, 8)));
+            path.Commands.Add(new PathCmd.LineTo(new PointF64(9, 10)));
+            path.Commands.Add(new PathCmd.Close());
+            return [path];
+        }
     }
 }
