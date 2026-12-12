@@ -178,6 +178,26 @@ public sealed class WatershedTests
     }
 
     [Fact]
+    public void RepeatedWatershedSegmentationIsDeterministic()
+    {
+        var image = MakeImage(48, 32, (x, y) => new Color(
+            (byte)((x * 7 + y * 13) % 256), (byte)((x * 3) % 256), (byte)((y * 5) % 256)));
+        var frontend = new WatershedFrontend { Detail = 160, MinArea = 4 };
+
+        var first = frontend.Segment(image);
+        var second = frontend.Segment(image);
+
+        Assert.Equal(Flatten(first), Flatten(second));
+        Assert.Equal(first.Layers.Count, second.Layers.Count);
+        for (int i = 0; i < first.Layers.Count; i++)
+        {
+            Assert.Equal(first.Layers[i].Paint, second.Layers[i].Paint);
+            Assert.Equal(first.Layers[i].Mask.Offset, second.Layers[i].Mask.Offset);
+            Assert.Equal(first.Layers[i].Mask.Area, second.Layers[i].Mask.Area);
+        }
+    }
+
+    [Fact]
     public void CutoutMergeToleranceTracksDetailAndTheJustNoticeableDifferenceFloor()
     {
         ColorImage Halves(Color left, Color right) => MakeImage(32, 20, (x, _) => x < 16 ? left : right);

@@ -111,6 +111,34 @@ public sealed class PipelineTests
         Assert.Contains('C', svg);
     }
 
+    [Fact]
+    public void HigherOptimizationLevelsNeverGrowTheSerializedOutput()
+    {
+        var image = new ColorImage(48, 48);
+        for (int y = 0; y < image.Height; y++)
+            for (int x = 0; x < image.Width; x++)
+                image.SetPixel(x, y, (x / 4 + y / 4) % 2 == 0 ? Color.Black : Color.White);
+
+        var sizes = new List<int>();
+        foreach (byte level in new byte[] { 0, 1, 2 })
+        {
+            var config = new Config
+            {
+                Clustering = Clustering.Binary,
+                FilterSpeckle = 0,
+                Mode = FitMode.Pixel,
+                Optimize = level,
+            };
+            var svg = config.Build().ToSvg(image);
+            Assert.Contains("<svg", svg);
+            Assert.Contains("<path", svg);
+            sizes.Add(svg.Length);
+        }
+
+        Assert.True(sizes[1] <= sizes[0], $"optimization level 1 ({sizes[1]}) exceeded level 0 ({sizes[0]})");
+        Assert.True(sizes[2] <= sizes[0], $"optimization level 2 ({sizes[2]}) exceeded level 0 ({sizes[0]})");
+    }
+
     private static ColorImage Checker(int width, int height)
     {
         var image = new ColorImage(width, height);
