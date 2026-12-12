@@ -51,34 +51,44 @@ public sealed class VectorDoc(uint width, uint height)
     public IList<Shape> Shapes { get; } = new List<Shape>();
 }
 
-/// <summary>A mask for one color region. Set pixels are represented row-major.</summary>
+/// <summary>A local binary mask for a region, positioned on the full canvas.</summary>
 public sealed class RegionMask
 {
-    private readonly bool[] _pixels;
-    public uint Width { get; }
-    public uint Height { get; }
-    public IReadOnlyList<bool> Pixels => _pixels;
+    public BinaryImage Image { get; }
+    public PointI32 Offset { get; }
+    public uint Width => checked((uint)Image.Width);
+    public uint Height => checked((uint)Image.Height);
+    public ulong Area => Image.Area;
 
-    public RegionMask(uint width, uint height)
+    public RegionMask(BinaryImage image, PointI32 offset)
     {
-        Width = width;
-        Height = height;
-        _pixels = new bool[checked((int)((ulong)width * height))];
+        Image = image ?? throw new ArgumentNullException(nameof(image));
+        Offset = offset;
     }
 
-    public bool Get(uint x, uint y) => _pixels[Index(x, y)];
-    public void Set(uint x, uint y, bool value) => _pixels[Index(x, y)] = value;
-    public ulong Area => (ulong)_pixels.Count(static pixel => pixel);
+    public RegionMask Union(RegionMask other) => UnionAll([this, other]);
 
-    private int Index(uint x, uint y)
+    public static RegionMask UnionAll(IReadOnlyList<RegionMask> masks)
     {
-        if (x >= Width || y >= Height) throw new ArgumentOutOfRangeException(nameof(x), "Pixel coordinates are outside the region mask.");
-        return checked((int)((ulong)y * Width + x));
+        ArgumentNullException.ThrowIfNull(masks);
+        if (masks.Count == 0) return new(new BinaryImage(0, 0), default);
+
+        var left = masks.Min(static mask => mask.Offset.X);
+        var top = masks.Min(static mask => mask.Offset.Y);
+        var right = masks.Max(static mask => checked(mask.Offset.X + mask.Image.Width));
+        var bottom = masks.Max(static mask => checked(mask.Offset.Y + mask.Image.Height));
+        var image = new BinaryImage(checked(right - left), checked(bottom - top));
+        foreach (var mask in masks)
+            for (var y = 0; y < mask.Image.Height; y++)
+                for (var x = 0; x < mask.Image.Width; x++)
+                    if (mask.Image.GetPixel(x, y))
+                        image.SetPixel(checked(mask.Offset.X - left + x), checked(mask.Offset.Y - top + y), true);
+        return new(image, new(left, top));
     }
 }
 
-/// <summary>A layer of regions painted over the image canvas.</summary>
-public sealed record Layer(Color Color, IList<RegionMask> Regions);
+/// <summary>A single paint layer over the canvas.</summary>
+public sealed record Layer(Paint Paint, RegionMask Mask);
 
 /// <summary>Ordered frontend output: flat color layers over a raster canvas.</summary>
 public sealed class Segmentation(uint width, uint height)
