@@ -103,6 +103,9 @@ public sealed class MosaicTests
             for (int region = 0; region < masks.Length; region++)
                 if (masks[region].Area > 0) segmentation.Layers.Add(new Layer(Paint.Solid(colors[region]), new RegionMask(masks[region], default)));
 
+            var expected = LabelMap.FromSegmentation(segmentation);
+            var pixelDocument = MosaicComposer.ComposePixel(segmentation, mergeDifference: -1);
+            AssertPixelRasterMatches(pixelDocument, expected);
             foreach (FitMode mode in Enum.GetValues<FitMode>())
             {
                 var document = MosaicComposer.Compose(segmentation, mode,
@@ -111,6 +114,39 @@ public sealed class MosaicTests
                     Assert.IsType<PathCmd.Close>(path.Commands[^1]));
             }
         }
+    }
+
+    private static void AssertPixelRasterMatches(VectorDoc document, LabelMap expected)
+    {
+        for (int y = 0; y < expected.Height; y++)
+            for (int x = 0; x < expected.Width; x++)
+            {
+                var covering = document.Shapes.Where(shape =>
+                    shape.Path.SubPaths.Sum(path => Winding(path, x + 0.5, y + 0.5)) != 0).ToArray();
+                uint label = expected.Label(x, y);
+                if (label == uint.MaxValue)
+                {
+                    Assert.Empty(covering);
+                    continue;
+                }
+                var shape = Assert.Single(covering);
+                Assert.Equal(expected.Paints[(int)label].Color, shape.Paint.Color);
+            }
+    }
+
+    private static int Winding(SubPath path, double x, double y)
+    {
+        var points = path.Commands.OfType<PathCmd.MoveTo>().Select(static command => command.Point)
+            .Concat(path.Commands.OfType<PathCmd.LineTo>().Select(static command => command.Point)).ToArray();
+        int winding = 0;
+        for (int i = 0; i < points.Length; i++)
+        {
+            var a = points[i]; var b = points[(i + 1) % points.Length];
+            double cross = (b.X - a.X) * (y - a.Y) - (x - a.X) * (b.Y - a.Y);
+            if (a.Y <= y && b.Y > y && cross > 0) winding++;
+            else if (a.Y > y && b.Y <= y && cross < 0) winding--;
+        }
+        return winding;
     }
 
     private static Layer Layer(Color color, int x)
