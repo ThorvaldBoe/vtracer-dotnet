@@ -91,6 +91,19 @@ public sealed class WatershedTests
     }
 
     [Fact]
+    public void BoundarySnapKeepsAColorCorrectNotchInTheRealRegion()
+    {
+        var image = MakeImage(16, 16, (x, y) => (x, y) == (7, 7)
+            ? new Color(190, 190, 190)
+            : x < 8 ? Color.Black : new Color(200, 200, 200));
+        var labels = Flatten(new WatershedFrontend { Detail = 26, MinArea = 1 }.Segment(image));
+
+        Assert.Equal(2, labels.Distinct().Count());
+        Assert.Equal(labels[7 * 16 + 7], labels[7 * 16 + 8]);
+        Assert.NotEqual(labels[7 * 16 + 7], labels[7 * 16 + 6]);
+    }
+
+    [Fact]
     public void SnappedWatershedDoesNotLeaveTinyDetachedPatches()
     {
         const int width = 64, height = 64;
