@@ -25,6 +25,8 @@ public sealed class WatershedFrontend : IFrontend
 /// <summary>Reusable image-dependent watershed tree. Call <see cref="Cut"/> to produce detail-specific segmentations.</summary>
 public sealed class WatershedHierarchy
 {
+    private const int BoundarySnapSweeps = 4;
+    private const int BoundarySnapSlack = 16;
     private readonly int _width;
     private readonly int _height;
     private readonly (int A, int B)[] _edges;
@@ -126,6 +128,7 @@ public sealed class WatershedHierarchy
             var c = image.GetPixel(p % _width, p / _width);
             sums[region][0] += c.R; sums[region][1] += c.G; sums[region][2] += c.B;
         }
+        SnapBoundaries(image, labels, areas, sums);
         if (minArea > 1 && areas.Count > 1)
         {
             var regionUf = new UnionFind(areas.Count);
@@ -253,6 +256,58 @@ public sealed class WatershedHierarchy
         return new((byte)(r / area), (byte)(g / area), (byte)(b / area));
     }
     private static Color Mean(long[] sum, long area) => new((byte)(sum[0] / area), (byte)(sum[1] / area), (byte)(sum[2] / area));
+
+    private void SnapBoundaries(ColorImage image, int[] labels, List<int> areas, List<long[]> sums)
+    {
+        if (areas.Count < 2) return;
+        int n = labels.Length;
+        for (int sweep = 0; sweep < BoundarySnapSweeps; sweep++)
+        {
+            var means = new int[areas.Count][];
+            for (int r = 0; r < areas.Count; r++) means[r] = [
+                (int)(sums[r][0] / areas[r]), (int)(sums[r][1] / areas[r]), (int)(sums[r][2] / areas[r])];
+            var flips = new List<(int Pixel, int Target)>();
+            var neighbors = new int[4];
+            for (int p = 0; p < n; p++)
+            {
+                int x = p % _width, y = p / _width, own = labels[p];
+                neighbors[0] = labels[x > 0 ? p - 1 : p];
+                neighbors[1] = labels[x + 1 < _width ? p + 1 : p];
+                neighbors[2] = labels[y > 0 ? p - _width : p];
+                neighbors[3] = labels[y + 1 < _height ? p + _width : p];
+                if (neighbors[0] == own && neighbors[1] == own && neighbors[2] == own && neighbors[3] == own) continue;
+                var color = image.GetPixel(x, y);
+                int cr = color.R, cg = color.G, cb = color.B;
+                int Distance(int region) => Math.Abs(cr - means[region][0]) + Math.Abs(cg - means[region][1]) + Math.Abs(cb - means[region][2]);
+                bool Mixture(int a, int b) =>
+                    Math.Abs(means[a][0] - means[b][0]) + Math.Abs(means[a][1] - means[b][1]) + Math.Abs(means[a][2] - means[b][2])
+                    >= Distance(a) + Distance(b) - BoundarySnapSlack;
+                int best = own, bestDistance = Distance(own);
+                foreach (int candidate in neighbors)
+                {
+                    if (candidate == own) continue;
+                    int distance = Distance(candidate);
+                    if (distance >= bestDistance) continue;
+                    bool valid = Mixture(own, candidate);
+                    if (!valid)
+                        foreach (int flank in neighbors)
+                            if (flank != own && flank != candidate && Mixture(flank, candidate)) { valid = true; break; }
+                    if (valid) { best = candidate; bestDistance = distance; }
+                }
+                if (best != own) flips.Add((p, best));
+            }
+            if (flips.Count == 0) break;
+            foreach (var (pixel, target) in flips)
+            {
+                int source = labels[pixel];
+                if (areas[source] <= 1) continue;
+                var color = image.GetPixel(pixel % _width, pixel / _width);
+                labels[pixel] = target; areas[source]--; areas[target]++;
+                sums[source][0] -= color.R; sums[source][1] -= color.G; sums[source][2] -= color.B;
+                sums[target][0] += color.R; sums[target][1] += color.G; sums[target][2] += color.B;
+            }
+        }
+    }
     private static byte Difference(Color a, Color b) => (byte)Math.Max(Math.Abs(a.R - b.R), Math.Max(Math.Abs(a.G - b.G), Math.Abs(a.B - b.B)));
 
     private sealed class UnionFind(int count)
