@@ -1,6 +1,6 @@
 # Third-party notices and dependency provenance
 
-This repository is the independent C# port target for [VTracer](https://github.com/visioncortex/vtracer), baseline 1.0.0 at commit f045d9e93ad89cbd0339d998a5337d3c8d937a75. No C# implementation or vendored dependency source is present yet. This inventory records the upstream dependency chain; update it when ported or bundled components are selected.
+This repository is the independent C# port target for [VTracer](https://github.com/visioncortex/vtracer), baseline 1.0.0 at commit f045d9e93ad89cbd0339d998a5337d3c8d937a75. The port has begun and currently references the sibling VisionCortex .NET project for shared value types; no Rust source is copied into this repository. This inventory records source provenance and the dependency chain; update it as ported or bundled components are selected.
 
 ## Upstream dependency chain
 

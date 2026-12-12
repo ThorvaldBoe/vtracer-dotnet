@@ -34,17 +34,21 @@ The target applies MIT OR Apache-2.0, following the pinned VTracer workspace dec
 - VTracer.sln: library and test projects.
 
 ## Milestones
-1. Inventory public API, modules, fixtures, and licensing/attribution.
-2. Design the C# API and map each pipeline stage and extensibility contract.
-3. Port data models and deterministic stages with focused parity tests.
+1. [x] Inventory public API, modules, fixtures, and licensing/attribution.
+2. [x] Map core public contracts and dependency boundary; use VisionCortex 0.9.3 types for image, color, and point geometry. flo_curves 0.8.0 remains the direct VTracer curve-fitting dependency while VisionCortex carries its own flo_curves 0.3.1 behavior.
+3. [in progress] Port data models and deterministic stages with focused parity tests. The first slice adds the vector IR, cancellation/progress contracts, and SVG serialization.
 4. Port segmentation/composition, curve fitting, optimization, and SVG output.
 5. Compare C# behavior to Rust expectations and document intentional differences.
 
 ## First-phase non-goals
-No C# implementation yet; no CLI, Python, Node, or web wrapper; no image decoding; no redesign or optimization; no additional license changes without source and attribution review; no upstream changes.
+No CLI, Python, Node, or web wrapper; no image decoding; no redesign or unrelated optimization; no additional license changes without source and attribution review; no upstream changes.
 ## QA approach
 
 Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity.
+
+## Current implementation status
+
+The initial .NET solution and test project are present. The public vector IR, SVG path encoder, and cancellation/progress contracts are implemented. The initial focused SVG tests are authored but their test run is currently blocked by a compiler error in an untracked `ShapeEncoding.cs` file in the sibling VisionCortex checkout (CS1597 at line 15). That checkout was not modified. See the current working-tree state there before relying on it as a clean build dependency.
 
 
 ## License and notice files applied
