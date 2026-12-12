@@ -1,0 +1,47 @@
+using VisionCortex;
+using Xunit;
+
+namespace VTracer.Tests;
+
+public sealed class ColorFitterTests
+{
+    [Fact]
+    public void IdentityLeavesLayersUnchanged()
+    {
+        var segmentation = new Segmentation(3, 1);
+        segmentation.Layers.Add(Layer(Color.Black, 0));
+        segmentation.Layers.Add(Layer(Color.White, 1));
+        var before = segmentation.Layers.ToArray();
+
+        new Identity().Fit(segmentation);
+
+        Assert.Equal(before, segmentation.Layers);
+    }
+
+    [Fact]
+    public void MergeAdjacentUnionsEachSamePaintRunAndKeepsOrder()
+    {
+        var segmentation = new Segmentation(3, 1);
+        segmentation.Layers.Add(Layer(Color.Black, 0));
+        segmentation.Layers.Add(Layer(Color.Black, 1));
+        segmentation.Layers.Add(Layer(Color.White, 2));
+        segmentation.Layers.Add(Layer(Color.Black, 1));
+
+        new MergeAdjacent().Fit(segmentation);
+
+        Assert.Equal(3, segmentation.Layers.Count);
+        Assert.Equal(Paint.Solid(Color.Black), segmentation.Layers[0].Paint);
+        Assert.Equal(2UL, segmentation.Layers[0].Mask.Area);
+        Assert.Equal(new PointI32(0, 0), segmentation.Layers[0].Mask.Offset);
+        Assert.Equal(Paint.Solid(Color.White), segmentation.Layers[1].Paint);
+        Assert.Equal(Paint.Solid(Color.Black), segmentation.Layers[2].Paint);
+        Assert.Equal(1UL, segmentation.Layers[2].Mask.Area);
+    }
+
+    private static Layer Layer(Color color, int x)
+    {
+        var mask = new BinaryImage(1, 1);
+        mask.SetPixel(0, 0, true);
+        return new Layer(Paint.Solid(color), new RegionMask(mask, new PointI32(x, 0)));
+    }
+}

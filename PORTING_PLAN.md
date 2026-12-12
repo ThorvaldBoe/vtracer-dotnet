@@ -36,7 +36,7 @@ The target applies MIT OR Apache-2.0, following the pinned VTracer workspace dec
 ## Milestones
 1. [x] Inventory public API, modules, fixtures, and licensing/attribution.
 2. [x] Map core public contracts and dependency boundary; use VisionCortex 0.9.3 types for image, color, and point geometry. flo_curves 0.8.0 remains the direct VTracer curve-fitting dependency while VisionCortex carries its own flo_curves 0.3.1 behavior.
-3. [in progress] Port data models and deterministic stages with focused parity tests. Implemented slices add configuration/presets and segment keys, the segmentation/vector IR, fixed/adaptive binary threshold frontend, cancellation/progress contracts, and SVG serialization.
+3. [in progress] Port data models and deterministic stages with focused parity tests. Implemented slices add configuration/presets and segment keys, the segmentation/vector IR, fixed/adaptive binary threshold frontend, identity/adjacent-layer color fitters, cancellation/progress contracts, and SVG serialization.
 4. Port segmentation/composition, curve fitting, optimization, and SVG output.
 5. Compare C# behavior to Rust expectations and document intentional differences.
 
@@ -48,7 +48,7 @@ Use the matching Rust release tests as behavioral reference while porting. Trans
 
 ## Current implementation status
 
-The initial .NET solution and test project are present. Configuration defaults/presets/segment keys, the public segmentation and vector IR, fixed/adaptive binary frontend, SVG path encoding, and cancellation/progress contracts are implemented. Focused SVG, configuration, and binary frontend tests are authored but their test run is currently blocked by a compiler error in an untracked `ShapeEncoding.cs` file in the sibling VisionCortex checkout (`Seq` property has a semicolon after its accessor block; CS1597 at line 15). Test restore also attempts to write under the sibling project's read-only `obj` directory. That checkout was not modified. The VTracer library has compiled against the existing VisionCortex assembly with project-reference builds disabled. See the current working-tree state there before relying on it as a clean build dependency.
+The initial .NET solution and test project are present. Configuration defaults/presets/segment keys, the public segmentation and vector IR, fixed/adaptive binary frontend, identity/adjacent-layer color fitters, SVG path encoding, and cancellation/progress contracts are implemented. Focused SVG, configuration, binary frontend, and color fitter tests are authored but their test run is currently blocked by a compiler error in an untracked `ShapeEncoding.cs` file in the sibling VisionCortex checkout (`Seq` property has a semicolon after its accessor block; CS1597 at line 15). Test restore also attempts to write under the sibling project's read-only `obj` directory. That checkout was not modified. The VTracer library has compiled against the existing VisionCortex assembly with project-reference builds disabled. See the current working-tree state there before relying on it as a clean build dependency.
 
 
 ## License and notice files applied
