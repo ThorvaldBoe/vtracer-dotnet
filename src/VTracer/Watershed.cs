@@ -27,6 +27,7 @@ public sealed class WatershedHierarchy
 {
     private const int BoundarySnapSweeps = 4;
     private const int BoundarySnapSlack = 16;
+    private const int SnapFragmentMax = BoundarySnapSweeps * BoundarySnapSweeps;
     private readonly int _width;
     private readonly int _height;
     private readonly (int A, int B)[] _edges;
@@ -307,7 +308,62 @@ public sealed class WatershedHierarchy
                 sums[target][0] += color.R; sums[target][1] += color.G; sums[target][2] += color.B;
             }
         }
+        AbsorbSnappedFragments(image, labels, areas, sums);
     }
+
+    private void AbsorbSnappedFragments(ColorImage image, int[] labels, List<int> areas, List<long[]> sums)
+    {
+        var visited = new bool[labels.Length];
+        var component = new List<int>(SnapFragmentMax + 1);
+        var rim = new List<int>();
+        for (int start = 0; start < labels.Length; start++)
+        {
+            if (visited[start]) continue;
+            int label = labels[start];
+            component.Clear(); rim.Clear(); component.Add(start); visited[start] = true;
+            bool tooLarge = false;
+            for (int cursor = 0; cursor < component.Count && !tooLarge; cursor++)
+            {
+                int pixel = component[cursor], x = pixel % _width, y = pixel / _width;
+                Visit(x > 0 ? pixel - 1 : -1);
+                Visit(x + 1 < _width ? pixel + 1 : -1);
+                Visit(y > 0 ? pixel - _width : -1);
+                Visit(y + 1 < _height ? pixel + _width : -1);
+                void Visit(int next)
+                {
+                    if (next < 0) return;
+                    if (labels[next] != label) { rim.Add(labels[next]); return; }
+                    if (visited[next])
+                    {
+                        if (!component.Contains(next)) tooLarge = true;
+                        return;
+                    }
+                    visited[next] = true;
+                    component.Add(next);
+                    if (component.Count > SnapFragmentMax) tooLarge = true;
+                }
+            }
+            if (tooLarge || component.Count > SnapFragmentMax || component.Count >= areas[label] || rim.Count == 0) continue;
+            var fragmentSum = new long[3];
+            foreach (int pixel in component)
+            {
+                var color = image.GetPixel(pixel % _width, pixel / _width);
+                fragmentSum[0] += color.R; fragmentSum[1] += color.G; fragmentSum[2] += color.B;
+            }
+            int target = rim.Distinct().OrderBy(region => MeanDifference(fragmentSum, component.Count, sums[region], areas[region]))
+                .ThenBy(static region => region).First();
+            foreach (int pixel in component)
+            {
+                var color = image.GetPixel(pixel % _width, pixel / _width);
+                labels[pixel] = target; areas[label]--; areas[target]++;
+                sums[label][0] -= color.R; sums[label][1] -= color.G; sums[label][2] -= color.B;
+                sums[target][0] += color.R; sums[target][1] += color.G; sums[target][2] += color.B;
+            }
+        }
+    }
+
+    private static long MeanDifference(long[] a, int areaA, long[] b, int areaB) =>
+        Math.Abs(a[0] / areaA - b[0] / areaB) + Math.Abs(a[1] / areaA - b[1] / areaB) + Math.Abs(a[2] / areaA - b[2] / areaB);
     private static byte Difference(Color a, Color b) => (byte)Math.Max(Math.Abs(a.R - b.R), Math.Max(Math.Abs(a.G - b.G), Math.Abs(a.B - b.B)));
 
     private sealed class UnionFind(int count)
