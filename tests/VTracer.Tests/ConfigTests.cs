@@ -83,9 +83,9 @@ public sealed class ConfigTests
     }
 
     [Fact]
-    public void BuildReportsDirectFloCurvesSimplificationAsUnsupported()
+    public void BuildAddsDirectFloCurvesSimplificationWhenRequested()
     {
-        var error = Assert.Throws<VTracerException>(() => new Config { Simplify = 1.5 }.Build());
-        Assert.Equal("unsupported: direct flo_curves run simplification", error.Message);
+        var pipeline = new Config { Simplify = 1.5 }.Build();
+        Assert.Single(pipeline.CurvePasses);
     }
 }

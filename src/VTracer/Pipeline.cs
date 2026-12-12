@@ -3,12 +3,13 @@ using VisionCortex;
 namespace VTracer;
 
 /// <summary>A built VTracer pipeline for segmentation, geometry creation, and SVG output.</summary>
-public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, FitParams fitParams, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer)
+public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, FitParams fitParams, IReadOnlyList<ICurvePass> curvePasses, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer)
 {
     public IFrontend Frontend { get; } = frontend ?? throw new ArgumentNullException(nameof(frontend));
     public IReadOnlyList<IColorFitter> ColorFitters { get; } = colorFitters ?? throw new ArgumentNullException(nameof(colorFitters));
     public FitMode FitMode { get; } = fitMode;
     public FitParams FitParams { get; } = fitParams;
+    public IReadOnlyList<ICurvePass> CurvePasses { get; } = curvePasses ?? throw new ArgumentNullException(nameof(curvePasses));
     public IReadOnlyList<IOptimizerPass> Optimizers { get; } = optimizers ?? throw new ArgumentNullException(nameof(optimizers));
     public SvgWriter Writer { get; } = writer ?? throw new ArgumentNullException(nameof(writer));
 
@@ -46,6 +47,11 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
 
         context.Check();
         var doc = Compose(segmentation);
+        foreach (var pass in CurvePasses)
+        {
+            context.Check();
+            pass.Apply(doc);
+        }
         context.Report(Phase.Compose, 1f);
         var total = Math.Max(Optimizers.Count, 1);
         for (var index = 0; index < Optimizers.Count; index++)

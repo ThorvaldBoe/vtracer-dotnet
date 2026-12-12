@@ -60,6 +60,23 @@ public sealed class ColorFitterTests
         Assert.Equal(Paint.Solid(new Color(20, 70, 120)), segmentation.Layers[0].Paint);
     }
 
+    [Fact]
+    public void FloCurveSimplificationCollapsesCollinearCubicRunsAndPinsEndpoints()
+    {
+        static PointF64 At(double t) => new(100 * t, 0);
+        static PointF64[] Cubic(double from, double to) =>
+        [
+            At(from), At(from + (to - from) / 3), At(from + 2 * (to - from) / 3), At(to),
+        ];
+        var chain = Enumerable.Range(0, 10).Select(i => Cubic(i / 10.0, (i + 1) / 10.0)).ToArray();
+
+        var simplified = new SimplifyCurves(1, Math.PI / 3).SimplifyOpen(chain);
+
+        var curve = Assert.Single(simplified);
+        Assert.Equal(new PointF64(0, 0), curve[0]);
+        Assert.Equal(new PointF64(100, 0), curve[3]);
+    }
+
     private static Layer Layer(Color color, int x)
     {
         var mask = new BinaryImage(1, 1);

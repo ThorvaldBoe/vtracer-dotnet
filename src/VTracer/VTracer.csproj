@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\visioncortex-dotnet\src\VisionCortex\VisionCortex.csproj" />
+    <ProjectReference Include="..\..\..\flo-curves-dotnet\src\FloCurves\FloCurves.csproj" />
   </ItemGroup>
 </Project>

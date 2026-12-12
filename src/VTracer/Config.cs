@@ -99,8 +99,6 @@ public sealed class Config
             throw VTracerException.Unsupported($"hierarchical mode {Hierarchical}");
         if (MaxColors.HasValue)
             throw VTracerException.Unsupported("automatic palette selection");
-        if (Simplify is > 0)
-            throw VTracerException.Unsupported("direct flo_curves run simplification");
 
         IFrontend frontend = Clustering switch
         {
@@ -131,7 +129,10 @@ public sealed class Config
             Precision = PathPrecision,
         };
         var fitParams = FitParams.FromDegrees(CornerThreshold, LengthThreshold, MaxIterations, SpliceThreshold);
-        return new Pipeline(frontend, fitters, Mode, fitParams, optimizers, writer);
+        ICurvePass[] curvePasses = Simplify is > 0
+            ? [new SimplifyCurves(Simplify.Value, fitParams.CornerThresholdRadians)]
+            : [];
+        return new Pipeline(frontend, fitters, Mode, fitParams, curvePasses, optimizers, writer);
     }
 
     public static Clustering ParseClustering(string value) => value switch
