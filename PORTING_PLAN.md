@@ -68,7 +68,7 @@ The target applies MIT OR Apache-2.0, following the pinned VTracer workspace dec
 No CLI, Python, Node, or web wrapper; no image decoding; no redesign or unrelated optimization; no additional license changes without source and attribution review; no upstream changes.
 ## QA approach
 
-Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity.
+Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity. The pinned Rust suite could not be run in this environment: offline Cargo resolution fails because the local registry cache does not contain `flo_curves`, and network access is restricted.
 
 ## Current implementation status
 
