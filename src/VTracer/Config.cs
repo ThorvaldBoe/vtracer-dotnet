@@ -99,8 +99,8 @@ public sealed class Config
             throw VTracerException.Unsupported($"hierarchical mode {Hierarchical}");
         if (Mode == FitMode.Spline)
             throw VTracerException.Unsupported("spline fitting");
-        if (Palette.Count != 0 || MaxColors.HasValue)
-            throw VTracerException.Unsupported("palette color fitting");
+        if (MaxColors.HasValue)
+            throw VTracerException.Unsupported("automatic palette selection");
 
         IFrontend frontend = Clustering switch
         {
@@ -118,7 +118,9 @@ public sealed class Config
             },
             _ => throw VTracerException.Unsupported($"clustering mode {Clustering}"),
         };
-        var fitters = new IColorFitter[] { new Identity() };
+        IColorFitter[] fitters = Palette.Count > 0
+            ? [new FixedPalette(Palette), new MergeAdjacent()]
+            : [new Identity()];
         var writer = new SvgWriter
         {
             Relative = Optimize != 0,

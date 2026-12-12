@@ -48,3 +48,30 @@ public sealed class MergeAdjacent : IColorFitter
         run.Clear();
     }
 }
+
+/// <summary>Snaps each layer to the nearest fixed palette entry in perceptual OKLab space.</summary>
+public sealed class FixedPalette(IReadOnlyList<VisionCortex.Color> colors) : IColorFitter
+{
+    public IReadOnlyList<VisionCortex.Color> Colors { get; } = colors ?? throw new ArgumentNullException(nameof(colors));
+
+    public void Fit(Segmentation segmentation)
+    {
+        ArgumentNullException.ThrowIfNull(segmentation);
+        if (Colors.Count == 0) return;
+        var palette = Colors.Select(OkLab.FromColor).ToArray();
+        foreach (var layer in segmentation.Layers)
+        {
+            var target = OkLab.FromColor(layer.Paint.Color);
+            var nearest = 0;
+            var nearestDistance = double.PositiveInfinity;
+            for (var i = 0; i < palette.Length; i++)
+            {
+                var distance = target.DistanceSquared(palette[i]);
+                if (distance >= nearestDistance) continue;
+                nearest = i;
+                nearestDistance = distance;
+            }
+            layer.Paint = Paint.Solid(Colors[nearest]);
+        }
+    }
+}

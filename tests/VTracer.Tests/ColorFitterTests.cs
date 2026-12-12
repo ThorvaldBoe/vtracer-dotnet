@@ -38,6 +38,28 @@ public sealed class ColorFitterTests
         Assert.Equal(1UL, segmentation.Layers[2].Mask.Area);
     }
 
+    [Fact]
+    public void FixedPaletteChoosesNearestColorInOkLab()
+    {
+        var segmentation = new Segmentation(1, 1);
+        segmentation.Layers.Add(Layer(new Color(250, 10, 10), 0));
+
+        new FixedPalette([new Color(0, 0, 255), Color.Red]).Fit(segmentation);
+
+        Assert.Equal(Paint.Solid(Color.Red), segmentation.Layers[0].Paint);
+    }
+
+    [Fact]
+    public void EmptyPaletteDoesNotChangePaints()
+    {
+        var segmentation = new Segmentation(1, 1);
+        segmentation.Layers.Add(Layer(new Color(20, 70, 120), 0));
+
+        new FixedPalette([]).Fit(segmentation);
+
+        Assert.Equal(Paint.Solid(new Color(20, 70, 120)), segmentation.Layers[0].Paint);
+    }
+
     private static Layer Layer(Color color, int x)
     {
         var mask = new BinaryImage(1, 1);

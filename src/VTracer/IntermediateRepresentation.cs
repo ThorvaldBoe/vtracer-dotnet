@@ -88,7 +88,16 @@ public sealed class RegionMask
 }
 
 /// <summary>A single paint layer over the canvas.</summary>
-public sealed record Layer(Paint Paint, RegionMask Mask);
+public sealed record Layer
+{
+    public Paint Paint { get; set; }
+    public RegionMask Mask { get; init; }
+    public Layer(Paint paint, RegionMask mask)
+    {
+        Paint = paint;
+        Mask = mask ?? throw new ArgumentNullException(nameof(mask));
+    }
+}
 
 /// <summary>Ordered frontend output: flat color layers over a raster canvas.</summary>
 public sealed class Segmentation(uint width, uint height)
