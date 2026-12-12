@@ -35,6 +35,24 @@ public sealed class AutoQuantizeTests
     }
 
     [Fact]
+    public void InteriorFillsUsePaletteSlotsBeforeThinInk()
+    {
+        var segmentation = new Segmentation(40, 24);
+        segmentation.Layers.Add(FullLayer(Color.White, 40, 24));
+        segmentation.Layers.Add(RectangleLayer(Color.Red, 8, 2, 24, 20));
+        segmentation.Layers.Add(RectangleLayer(Color.Black, 12, 12, 16, 1));
+
+        var fillsOnly = new AutoQuantize(2).Palette(segmentation);
+        var withInk = new AutoQuantize(3).Palette(segmentation);
+
+        Assert.Equal(2, fillsOnly.Count);
+        Assert.Contains(Color.White, fillsOnly);
+        Assert.Contains(Color.Red, fillsOnly);
+        Assert.DoesNotContain(Color.Black, fillsOnly);
+        Assert.Contains(Color.Black, withInk);
+    }
+
+    [Fact]
     public void ThinInkIsAddedOnlyWhenPooledCoverageReachesOnePercent()
     {
         var below = InkBars(9);
