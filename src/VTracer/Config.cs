@@ -97,10 +97,10 @@ public sealed class Config
     {
         if (Hierarchical != Hierarchical.Stacked)
             throw VTracerException.Unsupported($"hierarchical mode {Hierarchical}");
-        if (Mode == FitMode.Spline)
-            throw VTracerException.Unsupported("spline fitting");
         if (MaxColors.HasValue)
             throw VTracerException.Unsupported("automatic palette selection");
+        if (Simplify is > 0)
+            throw VTracerException.Unsupported("direct flo_curves run simplification");
 
         IFrontend frontend = Clustering switch
         {
@@ -130,7 +130,8 @@ public sealed class Config
             Shorthands = Optimize > 1,
             Precision = PathPrecision,
         };
-        return new Pipeline(frontend, fitters, Mode, optimizers, writer);
+        var fitParams = FitParams.FromDegrees(CornerThreshold, LengthThreshold, MaxIterations, SpliceThreshold);
+        return new Pipeline(frontend, fitters, Mode, fitParams, optimizers, writer);
     }
 
     public static Clustering ParseClustering(string value) => value switch

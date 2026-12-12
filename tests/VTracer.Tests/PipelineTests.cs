@@ -56,4 +56,18 @@ public sealed class PipelineTests
 
         Assert.Equal(ErrorKind.Cancelled, error.Kind);
     }
+
+    [Fact]
+    public void DefaultConfigBuildsAndWritesSplineCurves()
+    {
+        var image = new ColorImage(8, 8);
+        for (var y = 0; y < image.Height; y++)
+            for (var x = 0; x < image.Width; x++) image.SetPixel(x, y, Color.Black);
+
+        var svg = new Config { FilterSpeckle = 0 }.Build().ToSvg(image);
+
+        Assert.Contains("<svg", svg);
+        Assert.Contains("<path", svg);
+        Assert.Contains('C', svg);
+    }
 }

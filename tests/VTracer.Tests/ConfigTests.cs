@@ -81,4 +81,11 @@ public sealed class ConfigTests
         Assert.Equal(ErrorKind.Unsupported, error.Kind);
         Assert.Equal("unsupported: clustering mode Watershed", error.Message);
     }
+
+    [Fact]
+    public void BuildReportsDirectFloCurvesSimplificationAsUnsupported()
+    {
+        var error = Assert.Throws<VTracerException>(() => new Config { Simplify = 1.5 }.Build());
+        Assert.Equal("unsupported: direct flo_curves run simplification", error.Message);
+    }
 }

@@ -3,11 +3,12 @@ using VisionCortex;
 namespace VTracer;
 
 /// <summary>A built VTracer pipeline for segmentation, geometry creation, and SVG output.</summary>
-public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer)
+public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, FitParams fitParams, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer)
 {
     public IFrontend Frontend { get; } = frontend ?? throw new ArgumentNullException(nameof(frontend));
     public IReadOnlyList<IColorFitter> ColorFitters { get; } = colorFitters ?? throw new ArgumentNullException(nameof(colorFitters));
     public FitMode FitMode { get; } = fitMode;
+    public FitParams FitParams { get; } = fitParams;
     public IReadOnlyList<IOptimizerPass> Optimizers { get; } = optimizers ?? throw new ArgumentNullException(nameof(optimizers));
     public SvgWriter Writer { get; } = writer ?? throw new ArgumentNullException(nameof(writer));
 
@@ -62,28 +63,58 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
         var doc = new VectorDoc(segmentation.Width, segmentation.Height);
         foreach (var layer in segmentation.Layers)
         {
-            var compound = Cluster.ImageToPaths(layer.Mask.Image,
-                FitMode == FitMode.Polygon ? PathSimplifyMode.Polygon : PathSimplifyMode.None);
-            var multiPath = new MultiPath();
-            foreach (var path in compound)
+            var mode = FitMode switch
             {
-                if (path.Count == 0) continue;
-                var subPath = new SubPath();
-                var first = path[0];
-                subPath.Commands.Add(new PathCmd.MoveTo(new(first.X + layer.Mask.Offset.X, first.Y + layer.Mask.Offset.Y)));
-                var pointCount = path.Count;
-                if (pointCount > 1 && path[0] == path[^1]) pointCount--;
-                for (var i = 1; i < pointCount; i++)
+                FitMode.Pixel => PathSimplifyMode.None,
+                FitMode.Polygon => PathSimplifyMode.Polygon,
+                FitMode.Spline => PathSimplifyMode.Spline,
+                _ => throw new ArgumentOutOfRangeException(),
+            };
+            var compound = Cluster.ImageToCompoundPath(layer.Mask.Offset, layer.Mask.Image, mode,
+                FitParams.CornerThresholdRadians, FitParams.LengthThreshold, FitParams.MaxIterations,
+                FitParams.SpliceThresholdRadians);
+            var multiPath = new MultiPath();
+            foreach (var element in compound.Paths)
+            {
+                switch (element)
                 {
-                    var point = path[i];
-                    subPath.Commands.Add(new PathCmd.LineTo(new(point.X + layer.Mask.Offset.X, point.Y + layer.Mask.Offset.Y)));
+                    case CompoundPathElement.IntegerPath integerPath:
+                        multiPath.Add(Polyline(integerPath.Value.Path.Select(static p => new PointF64(p.X, p.Y)).ToArray()));
+                        break;
+                    case CompoundPathElement.FloatPath floatPath:
+                        multiPath.Add(Polyline(floatPath.Value.Path.ToArray()));
+                        break;
+                    case CompoundPathElement.SplinePath splinePath:
+                        multiPath.Add(Beziers(splinePath.Value));
+                        break;
                 }
-                subPath.Commands.Add(new PathCmd.Close());
-                multiPath.Add(subPath);
             }
             if (!multiPath.IsEmpty) doc.Shapes.Add(new Shape(layer.Paint, multiPath));
         }
         return doc;
+    }
+
+    private static SubPath Polyline(IReadOnlyList<PointF64> points)
+    {
+        var subPath = new SubPath();
+        if (points.Count < 2) return subPath;
+        var pointCount = points.Count;
+        if (points[0] == points[^1]) pointCount--;
+        subPath.Commands.Add(new PathCmd.MoveTo(points[0]));
+        for (var i = 1; i < pointCount; i++) subPath.Commands.Add(new PathCmd.LineTo(points[i]));
+        subPath.Commands.Add(new PathCmd.Close());
+        return subPath;
+    }
+
+    private static SubPath Beziers(Spline spline)
+    {
+        var subPath = new SubPath();
+        if (spline.IsEmpty || (spline.Points.Count - 1) % 3 != 0) return subPath;
+        subPath.Commands.Add(new PathCmd.MoveTo(spline.Points[0]));
+        for (var i = 1; i + 2 < spline.Points.Count; i += 3)
+            subPath.Commands.Add(new PathCmd.CubicTo(spline.Points[i], spline.Points[i + 1], spline.Points[i + 2]));
+        subPath.Commands.Add(new PathCmd.Close());
+        return subPath;
     }
 
     private static Segmentation Clone(Segmentation source)
@@ -94,4 +125,14 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
                 new RegionMask(layer.Mask.Image.Clone(), layer.Mask.Offset)));
         return clone;
     }
+}
+
+public readonly record struct FitParams(
+    double CornerThresholdRadians,
+    double LengthThreshold,
+    int MaxIterations,
+    double SpliceThresholdRadians)
+{
+    public static FitParams FromDegrees(int cornerThreshold, double lengthThreshold, ulong maxIterations, int spliceThreshold) =>
+        new(cornerThreshold / 180.0 * Math.PI, lengthThreshold, checked((int)maxIterations), spliceThreshold / 180.0 * Math.PI);
 }
