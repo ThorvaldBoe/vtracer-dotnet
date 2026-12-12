@@ -58,6 +58,46 @@ public sealed class PipelineTests
     }
 
     [Fact]
+    public void CancellationFromTheSegmentationProgressCallbackStopsTheRun()
+    {
+        var image = Checker(96, 96);
+        var cancel = new CancelToken();
+        var pipeline = new Config().Build();
+        bool sawSegment = false;
+
+        var error = Assert.Throws<VTracerException>(() => pipeline.RunWithProgress(image, cancel, update =>
+        {
+            if (update.Phase != Phase.Segment) return;
+            sawSegment = true;
+            cancel.Cancel();
+        }));
+
+        Assert.True(sawSegment);
+        Assert.Equal(ErrorKind.Cancelled, error.Kind);
+    }
+
+    [Fact]
+    public void ProgressCompletesWithinBoundsAndMatchesAPlainRun()
+    {
+        var image = Checker(64, 64);
+        var pipeline = new Config().Build();
+        var progress = new List<Progress>();
+
+        var withProgress = pipeline.RunWithProgress(image, new CancelToken(), progress.Add);
+        var plain = pipeline.Run(image);
+
+        Assert.NotEmpty(progress);
+        Assert.All(progress, update => Assert.InRange(update.Fraction, 0f, 1f));
+        foreach (var phase in Enum.GetValues<Phase>())
+        {
+            var fractions = progress.Where(update => update.Phase == phase).Select(update => update.Fraction).ToArray();
+            Assert.Equal(fractions.OrderBy(static value => value), fractions);
+        }
+        Assert.Equal(new Progress(Phase.Optimize, 1f), progress[^1]);
+        Assert.Equal(pipeline.Writer.Write(plain), pipeline.Writer.Write(withProgress));
+    }
+
+    [Fact]
     public void DefaultConfigBuildsAndWritesSplineCurves()
     {
         var image = new ColorImage(8, 8);
@@ -69,5 +109,14 @@ public sealed class PipelineTests
         Assert.Contains("<svg", svg);
         Assert.Contains("<path", svg);
         Assert.Contains('C', svg);
+    }
+
+    private static ColorImage Checker(int width, int height)
+    {
+        var image = new ColorImage(width, height);
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                image.SetPixel(x, y, (x / 6 + y / 6) % 2 == 0 ? new Color(210, 60, 60) : new Color(60, 90, 200));
+        return image;
     }
 }

@@ -116,10 +116,15 @@ public sealed class ColorClusterFrontend : IFrontend
         var (prepared, runnerConfig) = Prepare(image);
         var builder = new Runner(runnerConfig, prepared).Start();
         context.Report(Phase.Segment, 0f);
+        float reported = 0f;
         while (!builder.Tick())
         {
             context.Check();
-            context.Report(Phase.Segment, builder.Progress / 100f);
+            // The dependency's second-stage denominator grows as clusters are
+            // discovered, so its estimate can briefly regress. Keep the public
+            // pipeline progress monotone while preserving the same completion.
+            reported = Math.Max(reported, builder.Progress / 100f);
+            context.Report(Phase.Segment, reported);
         }
         context.Check();
         var result = CreateSegmentation(builder.Result());
