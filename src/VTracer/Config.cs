@@ -121,13 +121,16 @@ public sealed class Config
         IColorFitter[] fitters = Palette.Count > 0
             ? [new FixedPalette(Palette), new MergeAdjacent()]
             : [new Identity()];
+        IOptimizerPass[] optimizers = Optimize == 0
+            ? []
+            : [new QuantizePass(PathPrecision ?? 2), new CleanupPass()];
         var writer = new SvgWriter
         {
             Relative = Optimize != 0,
             Shorthands = Optimize > 1,
             Precision = PathPrecision,
         };
-        return new Pipeline(frontend, fitters, Mode, writer);
+        return new Pipeline(frontend, fitters, Mode, optimizers, writer);
     }
 
     public static Clustering ParseClustering(string value) => value switch

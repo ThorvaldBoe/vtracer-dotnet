@@ -41,7 +41,16 @@ public sealed class MultiPath
 }
 
 /// <summary>A filled shape in paint order.</summary>
-public sealed record Shape(Paint Paint, MultiPath Path);
+public sealed record Shape
+{
+    public Paint Paint { get; set; }
+    public MultiPath Path { get; set; }
+    public Shape(Paint paint, MultiPath path)
+    {
+        Paint = paint;
+        Path = path ?? throw new ArgumentNullException(nameof(path));
+    }
+}
 
 /// <summary>The output IR consumed by optimizers and the SVG writer.</summary>
 public sealed class VectorDoc(uint width, uint height)

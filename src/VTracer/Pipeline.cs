@@ -3,11 +3,12 @@ using VisionCortex;
 namespace VTracer;
 
 /// <summary>A built VTracer pipeline for segmentation, geometry creation, and SVG output.</summary>
-public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, SvgWriter writer)
+public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer)
 {
     public IFrontend Frontend { get; } = frontend ?? throw new ArgumentNullException(nameof(frontend));
     public IReadOnlyList<IColorFitter> ColorFitters { get; } = colorFitters ?? throw new ArgumentNullException(nameof(colorFitters));
     public FitMode FitMode { get; } = fitMode;
+    public IReadOnlyList<IOptimizerPass> Optimizers { get; } = optimizers ?? throw new ArgumentNullException(nameof(optimizers));
     public SvgWriter Writer { get; } = writer ?? throw new ArgumentNullException(nameof(writer));
 
     public VectorDoc Run(ColorImage image) => RunWithProgress(image, new CancelToken());
@@ -45,7 +46,13 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
         context.Check();
         var doc = Compose(segmentation);
         context.Report(Phase.Compose, 1f);
-        context.Check();
+        var total = Math.Max(Optimizers.Count, 1);
+        for (var index = 0; index < Optimizers.Count; index++)
+        {
+            context.Check();
+            Optimizers[index].Run(doc);
+            context.Report(Phase.Optimize, (index + 1f) / total);
+        }
         context.Report(Phase.Optimize, 1f);
         return doc;
     }
