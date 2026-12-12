@@ -97,8 +97,6 @@ public sealed class Config
     {
         if (Hierarchical != Hierarchical.Stacked)
             throw VTracerException.Unsupported($"hierarchical mode {Hierarchical}");
-        if (MaxColors.HasValue)
-            throw VTracerException.Unsupported("automatic palette selection");
 
         IFrontend frontend = Clustering switch
         {
@@ -119,7 +117,9 @@ public sealed class Config
         };
         IColorFitter[] fitters = Palette.Count > 0
             ? [new FixedPalette(Palette), new MergeAdjacent()]
-            : [new Identity()];
+            : MaxColors.HasValue
+                ? [new AutoQuantize(MaxColors.Value), new MergeAdjacent()]
+                : [new Identity()];
         IOptimizerPass[] optimizers = Optimize == 0
             ? []
             : [new QuantizePass(PathPrecision ?? 2), new CleanupPass()];
