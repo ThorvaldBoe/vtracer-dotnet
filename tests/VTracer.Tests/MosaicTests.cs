@@ -67,6 +67,90 @@ public sealed class MosaicTests
     }
 
     [Fact]
+    public void BoundaryGraphPreservesTJunctionAndCheckerboardPinchDegrees()
+    {
+        var tJunction = FromLabels(2, 2, [0, 0, 1, 2], [Color.Red, new Color(0, 255, 0), new Color(0, 0, 255)]);
+        var tGraph = BoundaryGraph.Extract(LabelMap.FromSegmentation(tJunction));
+        var tNode = Assert.Single(tGraph.Nodes, node => node.Corner == new PointI32(1, 1));
+        Assert.Equal(3, tNode.Outgoing.Count(static edge => edge.HasValue));
+        AssertPixelRasterMatches(MosaicComposer.ComposePixel(tJunction, -1), LabelMap.FromSegmentation(tJunction));
+
+        var checkerboard = FromLabels(2, 2, [0, 1, 1, 0], [Color.Red, new Color(0, 0, 255)]);
+        var checkerGraph = BoundaryGraph.Extract(LabelMap.FromSegmentation(checkerboard));
+        var pinch = Assert.Single(checkerGraph.Nodes, node => node.Corner == new PointI32(1, 1));
+        Assert.Equal(4, pinch.Outgoing.Count(static edge => edge.HasValue));
+        AssertPixelRasterMatches(MosaicComposer.ComposePixel(checkerboard, -1), LabelMap.FromSegmentation(checkerboard));
+    }
+
+    [Fact]
+    public void SingleRegionBoundaryIsOneClosedRing()
+    {
+        var segmentation = FromLabels(3, 2, [0, 0, 0, 0, 0, 0], [Color.Red]);
+        var graph = BoundaryGraph.Extract(LabelMap.FromSegmentation(segmentation));
+
+        Assert.Empty(graph.Nodes);
+        Assert.True(Assert.Single(graph.Segments).IsRing);
+        var document = MosaicComposer.ComposePixel(segmentation, -1);
+        var shape = Assert.Single(document.Shapes);
+        var path = Assert.Single(shape.Path.SubPaths);
+        Assert.IsType<PathCmd.Close>(path.Commands[^1]);
+        AssertPixelRasterMatches(document, LabelMap.FromSegmentation(segmentation));
+    }
+
+    [Fact]
+    public void DisconnectedAndDiagonalPatchesKeepTheirDistinctContourTopology()
+    {
+        var islands = FromLabels(3, 2, [0, 1, 0, 0, 1, 0], [Color.Red, new Color(0, 0, 255)]);
+        var islandMap = LabelMap.FromSegmentation(islands);
+        var islandDocument = MosaicComposer.ComposePixel(islands, -1);
+        Assert.Equal(2, islandDocument.Shapes[0].Path.SubPaths.Count);
+        AssertPixelRasterMatches(islandDocument, islandMap);
+
+        var diagonal = FromLabels(2, 2, [0, 1, 1, 0], [Color.Red, new Color(0, 0, 255)]);
+        var diagonalMap = LabelMap.FromSegmentation(diagonal);
+        var diagonalDocument = MosaicComposer.ComposePixel(diagonal, -1);
+        Assert.Single(diagonalDocument.Shapes[0].Path.SubPaths);
+        AssertPixelRasterMatches(diagonalDocument, diagonalMap);
+    }
+
+    [Fact]
+    public void OutsidePixelsRemainUncoveredBesideAnInteriorRegion()
+    {
+        var segmentation = FromLabels(4, 4,
+            [-1, -1, -1, -1,
+             -1,  0,  0, -1,
+             -1,  0,  0, -1,
+             -1, -1, -1, -1], [Color.Red]);
+        var map = LabelMap.FromSegmentation(segmentation);
+        var document = MosaicComposer.ComposePixel(segmentation, -1);
+
+        Assert.Single(document.Shapes);
+        AssertPixelRasterMatches(document, map);
+    }
+
+    [Fact]
+    public void NestedRegionsRetainTheirConcentricRings()
+    {
+        var labels = new int[6 * 6];
+        for (int y = 0; y < 6; y++)
+            for (int x = 0; x < 6; x++)
+            {
+                int depth = Math.Min(Math.Min(x, y), Math.Min(5 - x, 5 - y));
+                labels[y * 6 + x] = depth == 0 ? 0 : depth == 1 ? 1 : 2;
+            }
+        var segmentation = FromLabels(6, 6, labels,
+            [Color.Red, new Color(0, 255, 0), new Color(0, 0, 255)]);
+        var expected = LabelMap.FromSegmentation(segmentation);
+        var document = MosaicComposer.ComposePixel(segmentation, -1);
+
+        Assert.Equal(3, document.Shapes.Count);
+        Assert.Equal(2, document.Shapes[0].Path.SubPaths.Count);
+        Assert.Equal(2, document.Shapes[1].Path.SubPaths.Count);
+        Assert.Single(document.Shapes[2].Path.SubPaths);
+        AssertPixelRasterMatches(document, expected);
+    }
+
+    [Fact]
     public void CutoutConfigurationRunsEndToEndWithTheSelectedFitMode()
     {
         var image = new ColorImage(4, 4);
