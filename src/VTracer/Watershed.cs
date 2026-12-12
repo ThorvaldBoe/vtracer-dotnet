@@ -105,10 +105,10 @@ public sealed class WatershedHierarchy
         {
             int target = Math.Clamp((int)Math.Min(Math.Round(Math.Pow(2.0, detail / 25.5)), int.MaxValue), 1, _edges.Length);
             ulong level = _persistence[_order[_order.Length - target]];
-            foreach (int k in _order)
+            foreach (int edgeIndex in _order)
             {
-                if (_persistence[k] > level) break;
-                uf.Link(uf.Find(_edges[k].A), uf.Find(_edges[k].B));
+                if (_persistence[edgeIndex] > level) break;
+                uf.Link(uf.Find(_edges[edgeIndex].A), uf.Find(_edges[edgeIndex].B));
             }
         }
         var compact = new Dictionary<int, int>();
@@ -191,16 +191,59 @@ public sealed class WatershedHierarchy
         for (int y = 0; y < _height; y++) for (int x = 0; x < _width; x++) canvas.SetPixel(x, y, true);
         segmentation.Layers.Add(new Layer(Paint.Solid(Mean(Enumerable.Range(0, areas.Count), areas, sums)), new RegionMask(canvas, default)));
         if (areas.Count == 1) return segmentation;
-        for (int region = 0; region < areas.Count; region++)
+
+        int k = areas.Count, treeRoot = 2 * k - 2;
+        var children = new List<(int A, int B)>(k - 1);
+        var treeArea = new long[2 * k - 1];
+        var treeSum = new long[2 * k - 1][];
+        for (int i = 0; i < k; i++) { treeArea[i] = areas[i]; treeSum[i] = sums[i]; }
+        var treeUf = new UnionFind(k);
+        var representative = Enumerable.Range(0, k).ToArray();
+        int nextNode = k;
+        foreach (int edgeIndex in _order)
         {
-            var points = Enumerable.Range(0, n).Where(p => labels[p] == region).ToArray();
-            int x0 = points.Min(p => p % _width), x1 = points.Max(p => p % _width);
-            int y0 = points.Min(p => p / _width), y1 = points.Max(p => p / _width);
-            var mask = new BinaryImage(x1 - x0 + 1, y1 - y0 + 1);
-            foreach (int p in points) mask.SetPixel(p % _width - x0, p / _width - y0, true);
-            segmentation.Layers.Add(new Layer(Paint.Solid(Mean([region], areas, sums)), new RegionMask(mask, new PointI32(x0, y0))));
+            int aLeaf = labels[_edges[edgeIndex].A], bLeaf = labels[_edges[edgeIndex].B];
+            if (aLeaf == bLeaf) continue;
+            int a = treeUf.Find(aLeaf), b = treeUf.Find(bLeaf);
+            if (a == b) continue;
+            int left = representative[a], right = representative[b];
+            children.Add((left, right));
+            treeArea[nextNode] = treeArea[left] + treeArea[right];
+            treeSum[nextNode] = [treeSum[left][0] + treeSum[right][0], treeSum[left][1] + treeSum[right][1], treeSum[left][2] + treeSum[right][2]];
+            treeUf.Link(a, b); representative[a] = nextNode++;
         }
+        if (nextNode != 2 * k - 1) throw new InvalidOperationException("Watershed region merge tree is disconnected.");
+        var pixelsByLeaf = Enumerable.Range(0, k).Select(_ => new List<int>()).ToArray();
+        for (int p = 0; p < n; p++) pixelsByLeaf[labels[p]].Add(p);
+        int budget = checked(3 * n);
+        for (int node = treeRoot - 1; node >= k; node--)
+        {
+            if (treeArea[node] > budget) continue;
+            budget -= (int)treeArea[node];
+            segmentation.Layers.Add(new Layer(Paint.Solid(Mean(treeSum[node], treeArea[node])), MakeNodeMask(node, k, children, pixelsByLeaf)));
+        }
+        for (int region = 0; region < k; region++)
+            segmentation.Layers.Add(new Layer(Paint.Solid(Mean(treeSum[region], treeArea[region])), MakeNodeMask(region, k, children, pixelsByLeaf)));
         return segmentation;
+    }
+
+    private RegionMask MakeNodeMask(int node, int leaves, List<(int A, int B)> children, List<int>[] pixelsByLeaf)
+    {
+        var leafSet = new HashSet<int>();
+        var stack = new Stack<int>(); stack.Push(node);
+        while (stack.Count > 0)
+        {
+            int current = stack.Pop();
+            if (current < leaves) leafSet.Add(current);
+            else { var pair = children[current - leaves]; stack.Push(pair.A); stack.Push(pair.B); }
+        }
+        int x0 = _width, y0 = _height, x1 = -1, y1 = -1;
+        foreach (int leaf in leafSet)
+            foreach (int p in pixelsByLeaf[leaf]) { int x = p % _width, y = p / _width; x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
+        var image = new BinaryImage(x1 - x0 + 1, y1 - y0 + 1);
+        foreach (int leaf in leafSet)
+            foreach (int p in pixelsByLeaf[leaf]) image.SetPixel(p % _width - x0, p / _width - y0, true);
+        return new RegionMask(image, new PointI32(x0, y0));
     }
 
     private static Color Mean(IEnumerable<int> regions, List<int> areas, List<long[]> sums)
@@ -209,6 +252,7 @@ public sealed class WatershedHierarchy
         foreach (int i in regions) { area += areas[i]; r += sums[i][0]; g += sums[i][1]; b += sums[i][2]; }
         return new((byte)(r / area), (byte)(g / area), (byte)(b / area));
     }
+    private static Color Mean(long[] sum, long area) => new((byte)(sum[0] / area), (byte)(sum[1] / area), (byte)(sum[2] / area));
     private static byte Difference(Color a, Color b) => (byte)Math.Max(Math.Abs(a.R - b.R), Math.Max(Math.Abs(a.G - b.G), Math.Abs(a.B - b.B)));
 
     private sealed class UnionFind(int count)

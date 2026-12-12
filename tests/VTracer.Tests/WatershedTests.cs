@@ -33,7 +33,7 @@ public sealed class WatershedTests
 
         Assert.True(segmentation.Layers.Count >= 2);
         Assert.Equal(3UL, segmentation.Layers[0].Mask.Area);
-        Assert.Equal(3UL, segmentation.Layers.Skip(1).Aggregate(0UL, (sum, layer) => sum + layer.Mask.Area));
+        Assert.Equal(3UL, segmentation.Layers.TakeLast(2).Aggregate(0UL, (sum, layer) => sum + layer.Mask.Area));
     }
 
     [Fact]
