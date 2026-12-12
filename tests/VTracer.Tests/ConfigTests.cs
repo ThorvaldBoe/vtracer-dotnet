@@ -77,8 +77,8 @@ public sealed class ConfigTests
     [Fact]
     public void BuildReportsModesThatAreNotPortedYet()
     {
-        var error = Assert.Throws<VTracerException>(() => new Config().Build());
+        var error = Assert.Throws<VTracerException>(() => new Config { Clustering = Clustering.Watershed, Mode = FitMode.Pixel }.Build());
         Assert.Equal(ErrorKind.Unsupported, error.Kind);
-        Assert.Equal("unsupported: clustering mode ColorCluster", error.Message);
+        Assert.Equal("unsupported: clustering mode Watershed", error.Message);
     }
 }

@@ -95,8 +95,6 @@ public sealed class Config
     /// <summary>Assembles the currently ported stages into a runnable pipeline.</summary>
     public Pipeline Build()
     {
-        if (Clustering != Clustering.Binary)
-            throw VTracerException.Unsupported($"clustering mode {Clustering}");
         if (Hierarchical != Hierarchical.Stacked)
             throw VTracerException.Unsupported($"hierarchical mode {Hierarchical}");
         if (Mode == FitMode.Spline)
@@ -104,11 +102,21 @@ public sealed class Config
         if (Palette.Count != 0 || MaxColors.HasValue)
             throw VTracerException.Unsupported("palette color fitting");
 
-        var frontend = new BinaryFrontend
+        IFrontend frontend = Clustering switch
         {
-            Threshold = BinaryAdaptive ? new Threshold.Adaptive(BinaryAdaptiveWindow, BinaryAdaptiveT)
-                : new Threshold.Fixed(BinaryThreshold),
-            MinArea = SpeckleArea,
+            Clustering.Binary => new BinaryFrontend
+            {
+                Threshold = BinaryAdaptive ? new Threshold.Adaptive(BinaryAdaptiveWindow, BinaryAdaptiveT)
+                    : new Threshold.Fixed(BinaryThreshold),
+                MinArea = SpeckleArea,
+            },
+            Clustering.ColorCluster => new ColorClusterFrontend
+            {
+                ColorPrecisionLoss = 8 - this.ColorPrecision,
+                LayerDifference = this.LayerDifference,
+                GoodMinArea = SpeckleArea,
+            },
+            _ => throw VTracerException.Unsupported($"clustering mode {Clustering}"),
         };
         var fitters = new IColorFitter[] { new Identity() };
         var writer = new SvgWriter
