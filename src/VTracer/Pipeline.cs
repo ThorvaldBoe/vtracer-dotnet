@@ -3,7 +3,7 @@ using VisionCortex;
 namespace VTracer;
 
 /// <summary>A built VTracer pipeline for segmentation, geometry creation, and SVG output.</summary>
-public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, FitParams fitParams, IReadOnlyList<ICurvePass> curvePasses, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer, Hierarchical compositingMode = Hierarchical.Stacked, int mergeDifference = 16, ICurveFitter? curveFitter = null)
+public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> colorFitters, FitMode fitMode, FitParams fitParams, IReadOnlyList<ICurvePass> curvePasses, IReadOnlyList<IOptimizerPass> optimizers, SvgWriter writer, Hierarchical compositingMode = Hierarchical.Stacked, int mergeDifference = 16, ICurveFitter? curveFitter = null, IMosaicSegmentFitter? mosaicSegmentFitter = null)
 {
     public IFrontend Frontend { get; } = frontend ?? throw new ArgumentNullException(nameof(frontend));
     public IReadOnlyList<IColorFitter> ColorFitters { get; } = colorFitters ?? throw new ArgumentNullException(nameof(colorFitters));
@@ -15,6 +15,7 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
     public Hierarchical CompositingMode { get; } = compositingMode;
     public int MergeDifference { get; } = mergeDifference;
     public ICurveFitter? CurveFitter { get; } = curveFitter;
+    public IMosaicSegmentFitter? MosaicSegmentFitter { get; } = mosaicSegmentFitter;
 
     public VectorDoc Run(ColorImage image) => RunWithProgress(image, new CancelToken());
 
@@ -71,7 +72,7 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
     private VectorDoc Compose(Segmentation segmentation)
     {
         if (CompositingMode == Hierarchical.Cutout)
-            return MosaicComposer.Compose(segmentation, FitMode, FitParams, MergeDifference, CurvePasses);
+            return MosaicComposer.Compose(segmentation, FitMode, FitParams, MergeDifference, CurvePasses, MosaicSegmentFitter);
         var doc = new VectorDoc(segmentation.Width, segmentation.Height);
         var fitter = CurveFitter ?? new VisionCortexCurveFitter(FitMode, FitParams);
         foreach (var layer in segmentation.Layers)

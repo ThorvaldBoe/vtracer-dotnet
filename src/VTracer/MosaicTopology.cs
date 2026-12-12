@@ -267,12 +267,21 @@ public static class MosaicComposer
         Compose(segmentation, FitMode.Pixel, default, mergeDifference);
 
     public static VectorDoc Compose(Segmentation segmentation, FitMode mode, FitParams fitParams, int mergeDifference = 16,
-        IReadOnlyList<ICurvePass>? curvePasses = null)
+        IReadOnlyList<ICurvePass>? curvePasses = null, IMosaicSegmentFitter? segmentFitter = null)
     {
         var map = LabelMap.FromSegmentation(segmentation);
         map.MergeSimilar(mergeDifference);
         var graph = BoundaryGraph.Extract(map);
-        var fitted = graph.Segments.Select(segment => Fit(segment, mode, fitParams, segment.IsRing, curvePasses)).ToArray();
+        var fitted = graph.Segments.Select(segment =>
+        {
+            var geometry = segmentFitter is null
+                ? Fit(segment, mode, fitParams, segment.IsRing)
+                : segment.IsRing ? segmentFitter.FitRing(segment) : segmentFitter.FitOpen(segment);
+            if (geometry is null) throw new InvalidOperationException("A mosaic segment fitter returned null geometry.");
+            if (curvePasses is not null)
+                foreach (var pass in curvePasses) geometry = ApplyPass(geometry, pass, segment.IsRing);
+            return geometry;
+        }).ToArray();
         var contours = Enumerable.Range(0, map.Paints.Count).Select(_ => new List<List<SegmentReference>>()).ToArray();
         var used = new bool[graph.Segments.Count, 2];
         for (int segmentId = 0; segmentId < graph.Segments.Count; segmentId++)
@@ -331,14 +340,12 @@ public static class MosaicComposer
         return document;
     }
 
-    private sealed record FittedBoundary(PointF64[]? Polyline, PointF64[][]? Beziers);
-
-    private static FittedBoundary Fit(BoundarySegment segment, FitMode mode, FitParams parameters, bool closed, IReadOnlyList<ICurvePass>? passes)
+    private static FittedGeometry Fit(BoundarySegment segment, FitMode mode, FitParams parameters, bool closed)
     {
         var points = segment.Points.Select(static point => new PointF64(point.X, point.Y)).ToArray();
-        FittedBoundary fitted;
-        if (mode == FitMode.Pixel || points.Length <= (closed ? 4 : 2)) fitted = new(points, null);
-        else if (mode == FitMode.Polygon) fitted = new(CompressCollinear(points, closed), null);
+        FittedGeometry fitted;
+        if (mode == FitMode.Pixel || points.Length <= (closed ? 4 : 2)) fitted = new FittedGeometry.Polyline(points);
+        else if (mode == FitMode.Polygon) fitted = new FittedGeometry.Polyline(CompressCollinear(points, closed));
         else if (mode == FitMode.Spline && closed)
         {
             var simplified = PathSimplify.LimitPenalties(new PathI32(segment.Points));
@@ -346,14 +353,14 @@ public static class MosaicComposer
                 parameters.LengthThreshold, Math.Max(1, parameters.MaxIterations));
             var spline = Spline.FromPathF64(smoothPath, parameters.SpliceThresholdRadians);
             var curves = spline.GetControlPoints().Select(static curve => curve.ToArray()).ToArray();
-            fitted = curves.Length == 0 ? new(points, null) : new(null, curves);
+            fitted = curves.Length == 0 ? new FittedGeometry.Polyline(points) : new FittedGeometry.Beziers(curves);
         }
         else if (mode == FitMode.Spline)
         {
             var simplified = PathSimplify.LimitPenalties(new PathI32(segment.Points));
             if (simplified.Count <= 2)
             {
-                fitted = new(simplified.Path.Select(static point => new PointF64(point.X, point.Y)).ToArray(), null);
+                fitted = new FittedGeometry.Polyline(simplified.Path.Select(static point => new PointF64(point.X, point.Y)).ToArray());
             }
             else
             {
@@ -370,23 +377,20 @@ public static class MosaicComposer
                 var curvesOut = new List<PointF64[]>();
                 for (int i = 0; i + 1 < cuts.Length; i++)
                     curvesOut.AddRange(SubdivideSmooth.FitPointsWithBeziers(path.Path.Skip(cuts[i]).Take(cuts[i + 1] - cuts[i] + 1).ToArray(), SplineFitError));
-                if (curvesOut.Count == 0) fitted = new(path.Path.ToArray(), null);
+                if (curvesOut.Count == 0) fitted = new FittedGeometry.Polyline(path.Path.ToArray());
                 else
                 {
                     curvesOut[0][0] = points[0];
                     curvesOut[^1][3] = points[^1];
-                    fitted = new(null, curvesOut.ToArray());
+                    fitted = new FittedGeometry.Beziers(curvesOut.ToArray());
                 }
             }
         }
         else throw new ArgumentOutOfRangeException(nameof(mode));
-
-        if (passes is not null)
-            foreach (var pass in passes) fitted = ApplyPass(fitted, pass, closed);
         return fitted;
     }
 
-    private static FittedBoundary ApplyPass(FittedBoundary fitted, ICurvePass pass, bool closed)
+    private static FittedGeometry ApplyPass(FittedGeometry fitted, ICurvePass pass, bool closed)
     {
         var subPath = new SubPath();
         Emit(fitted, true, subPath);
@@ -410,7 +414,7 @@ public static class MosaicComposer
                     current = cubic.End; points.Add(current); break;
             }
         }
-        return curves.Count > 0 ? new(null, curves.ToArray()) : new(points.ToArray(), null);
+        return curves.Count > 0 ? new FittedGeometry.Beziers(curves.ToArray()) : new FittedGeometry.Polyline(points.ToArray());
     }
 
     private static PointF64[] CompressCollinear(PointF64[] points, bool closed)
@@ -432,10 +436,11 @@ public static class MosaicComposer
         return result.ToArray();
     }
 
-    private static void Emit(FittedBoundary geometry, bool forward, SubPath subPath)
+    private static void Emit(FittedGeometry geometry, bool forward, SubPath subPath)
     {
-        if (geometry.Polyline is { } points)
+        if (geometry is FittedGeometry.Polyline polyline)
         {
+            var points = polyline.Points;
             IEnumerable<PointF64> ordered = forward ? points : points.Reverse();
             using var iterator = ordered.GetEnumerator();
             if (!iterator.MoveNext()) return;
@@ -443,7 +448,7 @@ public static class MosaicComposer
             while (iterator.MoveNext()) subPath.Commands.Add(new PathCmd.LineTo(iterator.Current));
             return;
         }
-        var curves = geometry.Beziers!;
+        var curves = ((FittedGeometry.Beziers)geometry).Curves;
         if (curves.Length == 0) return;
         if (forward)
         {

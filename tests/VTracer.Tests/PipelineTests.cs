@@ -157,6 +157,23 @@ public sealed class PipelineTests
         Assert.Equal(new PointF64(7, 8), move.Point);
     }
 
+    [Fact]
+    public void CutoutPipelineUsesInjectedOpenAndRingSegmentFitters()
+    {
+        var fitter = new RecordingSegmentFitter();
+        var pipeline = new Pipeline(new BinaryFrontend(), [], FitMode.Pixel, default, [], [], new SvgWriter(),
+            Hierarchical.Cutout, -1, mosaicSegmentFitter: fitter);
+
+        pipeline.Finish(SinglePixelSegmentation(Color.Red));
+        var split = new Segmentation(2, 1);
+        split.Layers.Add(PlacedPixel(Color.Red, 0));
+        split.Layers.Add(PlacedPixel(new Color(0, 0, 255), 1));
+        pipeline.Finish(split);
+
+        Assert.True(fitter.RingCalls > 0);
+        Assert.True(fitter.OpenCalls > 0);
+    }
+
     private static ColorImage Checker(int width, int height)
     {
         var image = new ColorImage(width, height);
@@ -180,5 +197,40 @@ public sealed class PipelineTests
             path.Commands.Add(new PathCmd.Close());
             return [path];
         }
+    }
+
+    private sealed class RecordingSegmentFitter : IMosaicSegmentFitter
+    {
+        public int OpenCalls { get; private set; }
+        public int RingCalls { get; private set; }
+
+        public FittedGeometry FitOpen(BoundarySegment segment)
+        {
+            OpenCalls++;
+            return Geometry(segment);
+        }
+
+        public FittedGeometry FitRing(BoundarySegment segment)
+        {
+            RingCalls++;
+            return Geometry(segment);
+        }
+
+        private static FittedGeometry Geometry(BoundarySegment segment) => new FittedGeometry.Polyline(
+            segment.Points.Select(static point => new PointF64(point.X, point.Y)).ToArray());
+    }
+
+    private static Segmentation SinglePixelSegmentation(Color color)
+    {
+        var segmentation = new Segmentation(1, 1);
+        segmentation.Layers.Add(PlacedPixel(color, 0));
+        return segmentation;
+    }
+
+    private static Layer PlacedPixel(Color color, int x)
+    {
+        var mask = new BinaryImage(1, 1);
+        mask.SetPixel(0, 0, true);
+        return new Layer(Paint.Solid(color), new RegionMask(mask, new PointI32(x, 0)));
     }
 }
