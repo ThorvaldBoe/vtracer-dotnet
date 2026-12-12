@@ -116,6 +116,116 @@ public sealed class MosaicTests
         }
     }
 
+    [Fact]
+    public void SimilarColorMergeUsesAreaWeightedRunningMeans()
+    {
+        var segmentation = FromLabels(6, 2,
+            [0, 0, 1, 1, 2, 2, 0, 0, 1, 1, 2, 2],
+            [new Color(100, 100, 100), new Color(106, 106, 106), new Color(220, 220, 220)]);
+
+        var map = LabelMap.FromSegmentation(segmentation);
+        map.MergeSimilar(20);
+
+        Assert.Equal(2, map.Paints.Count);
+        Assert.Equal(map.Label(0, 0), map.Label(2, 0));
+        Assert.NotEqual(map.Label(0, 0), map.Label(4, 0));
+        Assert.Equal(new Color(103, 103, 103), map.Paints[(int)map.Label(0, 0)].Color);
+
+        var chain = FromLabels(3, 1, [0, 1, 2],
+            [new Color(100, 100, 100), new Color(103, 103, 103), new Color(106, 106, 106)]);
+        var running = LabelMap.FromSegmentation(chain);
+        running.MergeSimilar(9);
+
+        Assert.Equal(2, running.Paints.Count);
+        Assert.Equal(running.Label(0, 0), running.Label(1, 0));
+        Assert.NotEqual(running.Label(1, 0), running.Label(2, 0));
+        Assert.Equal(new Color(101, 101, 101), running.Paints[(int)running.Label(0, 0)].Color);
+    }
+
+    [Fact]
+    public void SimilarColorMergeKeepsOutsideAndNonAdjacentRegionsSeparate()
+    {
+        var separated = FromLabels(3, 1, [0, -1, 1], [Color.Black, Color.Black]);
+        var map = LabelMap.FromSegmentation(separated);
+        map.MergeSimilar(100);
+
+        Assert.Equal(2, map.Paints.Count);
+        Assert.Equal(uint.MaxValue, map.Label(1, 0));
+        Assert.NotEqual(map.Label(0, 0), map.Label(2, 0));
+
+        var threshold = FromLabels(3, 1, [0, 1, 2],
+            [new Color(100, 100, 100), new Color(100, 100, 100), new Color(101, 101, 101)]);
+        var exact = LabelMap.FromSegmentation(threshold);
+        exact.MergeSimilar(0);
+        Assert.Equal(2, exact.Paints.Count);
+        Assert.Equal(exact.Label(0, 0), exact.Label(1, 0));
+        Assert.NotEqual(exact.Label(1, 0), exact.Label(2, 0));
+
+        var disabled = LabelMap.FromSegmentation(threshold);
+        uint[] labels = disabled.Labels.ToArray();
+        disabled.MergeSimilar(-1);
+        Assert.Equal(labels, disabled.Labels);
+        Assert.Equal(3, disabled.Paints.Count);
+    }
+
+    [Fact]
+    public void CutoutMergesNearbyGradientFacesToTheirAreaWeightedPaint()
+    {
+        var segmentation = FromLabels(6, 2,
+            [0, 0, 1, 1, 2, 2, 0, 0, 1, 1, 2, 2],
+            [new Color(100, 100, 100), new Color(102, 102, 102), new Color(104, 104, 104)]);
+
+        var unmerged = MosaicComposer.ComposePixel(segmentation, mergeDifference: 0);
+        var merged = MosaicComposer.ComposePixel(segmentation, mergeDifference: 16);
+
+        Assert.Equal(3, unmerged.Shapes.Count);
+        var shape = Assert.Single(merged.Shapes);
+        Assert.Equal(new Color(102, 102, 102), shape.Paint.Color);
+    }
+
+    [Fact]
+    public void SplineBoundariesKeepJunctionAnchorsPinnedThroughCurvePasses()
+    {
+        var segmentation = FromLabels(4, 4,
+            [0, 0, 1, 1,
+             0, 0, 1, 1,
+             2, 2, 1, 1,
+             2, 2, 2, 2],
+            [Color.Red, new Color(0, 255, 0), new Color(0, 0, 255)]);
+        var graph = BoundaryGraph.Extract(LabelMap.FromSegmentation(segmentation));
+        var curves = MosaicComposer.Compose(segmentation, FitMode.Spline,
+            FitParams.FromDegrees(60, 4, 10, 45), mergeDifference: -1,
+            curvePasses: [new SimplifyCurves(2, Math.PI / 3)]);
+        var anchors = curves.Shapes.SelectMany(static shape => shape.Path.SubPaths)
+            .SelectMany(static path => path.Commands)
+            .Select(command => command switch
+            {
+                PathCmd.MoveTo move => (PointF64?)move.Point,
+                PathCmd.LineTo line => line.Point,
+                PathCmd.CubicTo cubic => cubic.End,
+                _ => null,
+            })
+            .Where(static point => point.HasValue)
+            .Select(static point => point!.Value)
+            .ToHashSet();
+
+        Assert.NotEmpty(graph.Nodes);
+        Assert.All(graph.Nodes, node => Assert.Contains(new PointF64(node.Corner.X, node.Corner.Y), anchors));
+    }
+
+    private static Segmentation FromLabels(int width, int height, int[] labels, Color[] colors)
+    {
+        var segmentation = new Segmentation((uint)width, (uint)height);
+        for (int region = 0; region < colors.Length; region++)
+        {
+            var mask = new BinaryImage(width, height);
+            for (int i = 0; i < labels.Length; i++)
+                if (labels[i] == region) mask.SetPixel(i % width, i / width, true);
+            if (mask.Area > 0) segmentation.Layers.Add(new Layer(Paint.Solid(colors[region]), new RegionMask(mask, default)));
+        }
+        return segmentation;
+    }
+
     private static void AssertPixelRasterMatches(VectorDoc document, LabelMap expected)
     {
         for (int y = 0; y < expected.Height; y++)
