@@ -61,6 +61,45 @@ public sealed class SvgWriterTests
         finally { System.Globalization.CultureInfo.CurrentCulture = previous; }
     }
 
+    [Fact]
+    public void AbsoluteModeUsesOnlyAbsolutePathCommands()
+    {
+        var doc = RectangleDocument();
+
+        var svg = new SvgWriter { Relative = false, Shorthands = false }.Write(doc);
+
+        Assert.Contains("d=\"M0,0L10,0L10,10L0,10Z\"", svg);
+        Assert.DoesNotContain("d=\"M0,0l", svg);
+    }
+
+    [Fact]
+    public void RelativeMovesAfterCloseUseThePreviousSubpathOrigin()
+    {
+        var outer = new SubPath();
+        outer.Commands.Add(new PathCmd.MoveTo(new(40, 40)));
+        outer.Commands.Add(new PathCmd.LineTo(new(100, 40)));
+        outer.Commands.Add(new PathCmd.LineTo(new(100, 100)));
+        outer.Commands.Add(new PathCmd.LineTo(new(40, 100)));
+        outer.Commands.Add(new PathCmd.Close());
+        var hole = new SubPath();
+        hole.Commands.Add(new PathCmd.MoveTo(new(41, 41)));
+        hole.Commands.Add(new PathCmd.LineTo(new(51, 41)));
+        hole.Commands.Add(new PathCmd.LineTo(new(51, 51)));
+        hole.Commands.Add(new PathCmd.LineTo(new(41, 51)));
+        hole.Commands.Add(new PathCmd.Close());
+        var path = new MultiPath();
+        path.Add(outer);
+        path.Add(hole);
+        var doc = new VectorDoc(100, 100);
+        doc.Shapes.Add(new Shape(Paint.Solid(Color.Black), path));
+
+        var absolute = new SvgWriter { Relative = false, Shorthands = false }.Write(doc);
+        var relative = new SvgWriter { Relative = true, Shorthands = false }.Write(doc);
+
+        Assert.Contains("d=\"M40,40L100,40L100,100L40,100ZM41,41L51,41L51,51L41,51Z\"", absolute);
+        Assert.True(relative.Contains("d=\"M40,40l60,0l0,60l-60,0Zm1,1l10,0l0,10L41,51Z\"", StringComparison.Ordinal), relative);
+    }
+
     private static Shape Rectangle(double left, double top, double right, double bottom, Color color)
     {
         var subPath = new SubPath();
@@ -72,5 +111,12 @@ public sealed class SvgWriterTests
         var path = new MultiPath();
         path.Add(subPath);
         return new Shape(Paint.Solid(color), path);
+    }
+
+    private static VectorDoc RectangleDocument()
+    {
+        var doc = new VectorDoc(10, 10);
+        doc.Shapes.Add(Rectangle(0, 0, 10, 10, Color.Black));
+        return doc;
     }
 }

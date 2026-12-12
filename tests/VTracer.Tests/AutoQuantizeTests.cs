@@ -68,6 +68,37 @@ public sealed class AutoQuantizeTests
         Assert.Contains(new Color(128, 0, 128), patchPalette);
     }
 
+    [Fact]
+    public void EmptySegmentationProducesNoPalette()
+    {
+        Assert.Empty(new AutoQuantize(8).Palette(new Segmentation(0, 0)));
+        Assert.Empty(new AutoQuantize(8).Palette(new Segmentation(4, 4)));
+        Assert.Empty(new AutoQuantize(0).Palette(new Segmentation(4, 4)));
+    }
+
+    [Fact]
+    public void PaletteNeverExceedsItsBudgetOrInventsPaints()
+    {
+        var segmentation = new Segmentation(8, 8);
+        Color[] colors = [Color.Red, new Color(0, 255, 0), new Color(0, 0, 255), Color.White];
+        for (int region = 0; region < colors.Length; region++)
+        {
+            var mask = new BinaryImage(4, 4);
+            for (int y = 0; y < 4; y++)
+                for (int x = 0; x < 4; x++) mask.SetPixel(x, y, true);
+            segmentation.Layers.Add(new Layer(Paint.Solid(colors[region]), new RegionMask(mask,
+                new PointI32(region % 2 * 4, region / 2 * 4))));
+        }
+
+        for (ulong budget = 1; budget <= 4; budget++)
+        {
+            var palette = new AutoQuantize(budget).Palette(segmentation);
+            Assert.NotEmpty(palette);
+            Assert.True((ulong)palette.Count <= budget);
+            Assert.All(palette, color => Assert.Contains(color, colors));
+        }
+    }
+
     private static Layer FullLayer(Color color, int width, int height)
     {
         var mask = new BinaryImage(width, height);
