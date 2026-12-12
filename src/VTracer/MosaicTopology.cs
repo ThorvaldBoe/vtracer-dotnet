@@ -341,7 +341,8 @@ public static class MosaicComposer
         else if (mode == FitMode.Polygon) fitted = new(CompressCollinear(points, closed), null);
         else if (mode == FitMode.Spline && closed)
         {
-            var smoothPath = new PathI32(segment.Points).Smooth(parameters.CornerThresholdRadians, 8.0,
+            var simplified = PathSimplify.LimitPenalties(new PathI32(segment.Points));
+            var smoothPath = simplified.Smooth(parameters.CornerThresholdRadians, 8.0,
                 parameters.LengthThreshold, Math.Max(1, parameters.MaxIterations));
             var spline = Spline.FromPathF64(smoothPath, parameters.SpliceThresholdRadians);
             var curves = spline.GetControlPoints().Select(static curve => curve.ToArray()).ToArray();
@@ -349,25 +350,33 @@ public static class MosaicComposer
         }
         else if (mode == FitMode.Spline)
         {
-            var path = new PathF64(points);
-            var corners = SubdivideSmooth.FindCorners(new PathI32(segment.Points), parameters.CornerThresholdRadians, closed: false);
-            for (int iteration = 0; iteration < Math.Max(1, parameters.MaxIterations); iteration++)
+            var simplified = PathSimplify.LimitPenalties(new PathI32(segment.Points));
+            if (simplified.Count <= 2)
             {
-                var result = SubdivideSmooth.SubdivideKeepCorners(path, corners, 8.0, parameters.LengthThreshold, closed: false);
-                path = result.Path; corners = result.Corners;
-                if (result.Done) break;
+                fitted = new(simplified.Path.Select(static point => new PointF64(point.X, point.Y)).ToArray(), null);
             }
-            var splice = SubdivideSmooth.FindSplicePoints(path, parameters.SpliceThresholdRadians, closed: false);
-            var cuts = splice.Select((isCut, index) => (isCut, index)).Where(static x => x.isCut).Select(static x => x.index).ToArray();
-            var curvesOut = new List<PointF64[]>();
-            for (int i = 0; i + 1 < cuts.Length; i++)
-                curvesOut.AddRange(SubdivideSmooth.FitPointsWithBeziers(path.Path.Skip(cuts[i]).Take(cuts[i + 1] - cuts[i] + 1).ToArray(), SplineFitError));
-            if (curvesOut.Count == 0) fitted = new(path.Path.ToArray(), null);
             else
             {
-                curvesOut[0][0] = points[0];
-                curvesOut[^1][3] = points[^1];
-                fitted = new(null, curvesOut.ToArray());
+                var path = simplified.ToPathF64();
+                var corners = SubdivideSmooth.FindCorners(simplified, parameters.CornerThresholdRadians, closed: false);
+                for (int iteration = 0; iteration < Math.Max(1, parameters.MaxIterations); iteration++)
+                {
+                    var result = SubdivideSmooth.SubdivideKeepCorners(path, corners, 8.0, parameters.LengthThreshold, closed: false);
+                    path = result.Path; corners = result.Corners;
+                    if (result.Done) break;
+                }
+                var splice = SubdivideSmooth.FindSplicePoints(path, parameters.SpliceThresholdRadians, closed: false);
+                var cuts = splice.Select((isCut, index) => (isCut, index)).Where(static x => x.isCut).Select(static x => x.index).ToArray();
+                var curvesOut = new List<PointF64[]>();
+                for (int i = 0; i + 1 < cuts.Length; i++)
+                    curvesOut.AddRange(SubdivideSmooth.FitPointsWithBeziers(path.Path.Skip(cuts[i]).Take(cuts[i + 1] - cuts[i] + 1).ToArray(), SplineFitError));
+                if (curvesOut.Count == 0) fitted = new(path.Path.ToArray(), null);
+                else
+                {
+                    curvesOut[0][0] = points[0];
+                    curvesOut[^1][3] = points[^1];
+                    fitted = new(null, curvesOut.ToArray());
+                }
             }
         }
         else throw new ArgumentOutOfRangeException(nameof(mode));

@@ -81,26 +81,34 @@ public sealed class Pipeline(IFrontend frontend, IReadOnlyList<IColorFitter> col
                 FitMode.Spline => PathSimplifyMode.Spline,
                 _ => throw new ArgumentOutOfRangeException(),
             };
-            var compound = Cluster.ImageToCompoundPath(layer.Mask.Offset, layer.Mask.Image, mode,
-                FitParams.CornerThresholdRadians, FitParams.LengthThreshold, FitParams.MaxIterations,
-                FitParams.SpliceThresholdRadians);
-            var multiPath = new MultiPath();
-            foreach (var element in compound.Paths)
+            // ImageToCompoundPath expects one connected foreground component. A
+            // palette fit can union non-adjacent layers into a mask with several
+            // islands; trace each island so a merge never drops later contours.
+            foreach (var component in layer.Mask.Image.ToClusters(diagonal: false).Items)
             {
-                switch (element)
+                var offset = new PointI32(checked(layer.Mask.Offset.X + component.Rect.Left),
+                    checked(layer.Mask.Offset.Y + component.Rect.Top));
+                var compound = Cluster.ImageToCompoundPath(offset, component.ToBinaryImage(), mode,
+                    FitParams.CornerThresholdRadians, FitParams.LengthThreshold, FitParams.MaxIterations,
+                    FitParams.SpliceThresholdRadians);
+                var multiPath = new MultiPath();
+                foreach (var element in compound.Paths)
                 {
-                    case CompoundPathElement.IntegerPath integerPath:
-                        multiPath.Add(Polyline(integerPath.Value.Path.Select(static p => new PointF64(p.X, p.Y)).ToArray()));
-                        break;
-                    case CompoundPathElement.FloatPath floatPath:
-                        multiPath.Add(Polyline(floatPath.Value.Path.ToArray()));
-                        break;
-                    case CompoundPathElement.SplinePath splinePath:
-                        multiPath.Add(Beziers(splinePath.Value));
-                        break;
+                    switch (element)
+                    {
+                        case CompoundPathElement.IntegerPath integerPath:
+                            multiPath.Add(Polyline(integerPath.Value.Path.Select(static p => new PointF64(p.X, p.Y)).ToArray()));
+                            break;
+                        case CompoundPathElement.FloatPath floatPath:
+                            multiPath.Add(Polyline(floatPath.Value.Path.ToArray()));
+                            break;
+                        case CompoundPathElement.SplinePath splinePath:
+                            multiPath.Add(Beziers(splinePath.Value));
+                            break;
+                    }
                 }
+                if (!multiPath.IsEmpty) doc.Shapes.Add(new Shape(layer.Paint, multiPath));
             }
-            if (!multiPath.IsEmpty) doc.Shapes.Add(new Shape(layer.Paint, multiPath));
         }
         return doc;
     }
