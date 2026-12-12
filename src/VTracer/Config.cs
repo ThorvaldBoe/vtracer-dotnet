@@ -95,9 +95,6 @@ public sealed class Config
     /// <summary>Assembles the currently ported stages into a runnable pipeline.</summary>
     public Pipeline Build()
     {
-        if (Hierarchical != Hierarchical.Stacked)
-            throw VTracerException.Unsupported($"hierarchical mode {Hierarchical}");
-
         IFrontend frontend = Clustering switch
         {
             Clustering.Binary => new BinaryFrontend
@@ -133,7 +130,10 @@ public sealed class Config
         ICurvePass[] curvePasses = Simplify is > 0
             ? [new SimplifyCurves(Simplify.Value, fitParams.CornerThresholdRadians)]
             : [];
-        return new Pipeline(frontend, fitters, Mode, fitParams, curvePasses, optimizers, writer);
+        var mergeDifference = Clustering == Clustering.Watershed
+            ? (int)Math.Max((255L - WatershedDetail) / 8, 2)
+            : LayerDifference;
+        return new Pipeline(frontend, fitters, Mode, fitParams, curvePasses, optimizers, writer, Hierarchical, mergeDifference);
     }
 
     public static Clustering ParseClustering(string value) => value switch

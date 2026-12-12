@@ -75,14 +75,13 @@ public sealed class ConfigTests
     }
 
     [Fact]
-    public void BuildSupportsWatershedAndReportsUnportedCompositing()
+    public void BuildSupportsWatershedAndCutoutCompositing()
     {
         var pipeline = new Config { Clustering = Clustering.Watershed, Mode = FitMode.Pixel }.Build();
         Assert.IsType<WatershedFrontend>(pipeline.Frontend);
 
-        var error = Assert.Throws<VTracerException>(() => new Config { Hierarchical = Hierarchical.Cutout }.Build());
-        Assert.Equal(ErrorKind.Unsupported, error.Kind);
-        Assert.Equal("unsupported: hierarchical mode Cutout", error.Message);
+        var cutout = new Config { Hierarchical = Hierarchical.Cutout }.Build();
+        Assert.Equal(Hierarchical.Cutout, cutout.CompositingMode);
     }
 
     [Fact]
