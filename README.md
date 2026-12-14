@@ -26,7 +26,7 @@ byte[] rgba =
     0, 0, 0, 255,         255, 255, 255, 255
 ];
 
-var image = ColorImage.FromRgbaBytes(width: 2, height: 2, rgba);
+var image = ColorImage.FromRgbaBytes(2, 2, rgba);
 var config = Config.FromPreset(Preset.Bw);
 var svg = config.Build().ToSvg(image);
 
