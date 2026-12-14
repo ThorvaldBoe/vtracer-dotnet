@@ -13,6 +13,9 @@ on:
       - 'apps/VTracer.Web/**'
       - 'tools/**'
       - '*.csproj'
+      - 'README.md'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'LICENSE*'
   push:
     branches: [main]
     paths:
@@ -25,6 +28,9 @@ on:
       - 'apps/VTracer.Web/**'
       - 'tools/**'
       - '*.csproj'
+      - 'README.md'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'LICENSE*'
   workflow_dispatch:
     inputs:
       roots_ref:
@@ -87,6 +93,10 @@ jobs:
             -RootsProject "$env:GITHUB_WORKSPACE/dependencies/roots-dotnet/src/Roots/Roots.csproj" `
             -FloCurvesProject "$env:GITHUB_WORKSPACE/dependencies/flo-curves-dotnet/src/FloCurves/FloCurves.csproj" `
             -VisionCortexProject "$env:GITHUB_WORKSPACE/dependencies/visioncortex-dotnet/src/VisionCortex/VisionCortex.csproj"
+
+      - name: Verify package metadata and contents
+        shell: pwsh
+        run: ./tools/Test-NuGetPackageContents.ps1
 
       - name: Test Roots.NET
         shell: pwsh
