@@ -5,7 +5,7 @@ The four libraries use coordinated preview packages while the public API and pac
 | Package | Version | License metadata | Package dependencies |
 |---|---|---|---|
 | `Roots.NET` | `0.1.0-preview.1` | `BSD-2-Clause AND MIT` | None |
-| `FloCurves.NET` | `0.1.0-preview.1` | `Apache-2.0` | None |
+| `FloCurves.NET` | `0.1.0-preview.1` | `Apache-2.0 AND BSD-2-Clause` | None |
 | `VisionCortex.NET` | `0.1.0-preview.1` | `MIT OR Apache-2.0` | `FloCurves.NET 0.1.0-preview.1` |
 | `VTracer.NET` | `0.1.0-preview.1` | `MIT OR Apache-2.0` | `VisionCortex.NET 0.1.0-preview.1`, `FloCurves.NET 0.1.0-preview.1` |
 
