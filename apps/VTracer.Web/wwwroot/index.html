@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f3ef">
+  <title>VTracer Studio · Local vectorizer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="VTracer Studio home"><span class="brand-mark">V</span><span>VTracer <b>Studio</b></span></a>
+    <div class="local-badge"><i></i> Runs on this device</div>
+    <a class="engine-link" href="https://github.com/visioncortex/vtracer" target="_blank" rel="noreferrer">About VTracer <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow"><span></span> IMAGE TO VECTOR</div>
+      <h1>Make it <em>scalable.</em></h1>
+      <p>Turn a raster image into clean SVG paths. Adjust the details, then take your vector anywhere.</p>
+    </section>
+
+    <section class="workspace" aria-label="Image vectorizer">
+      <aside class="settings panel">
+        <div class="panel-heading"><div><span class="step">01</span><h2>Set up your trace</h2></div><button id="reset" class="text-button" type="button">Reset</button></div>
+        <div class="settings-scroll">
+          <fieldset class="control-group">
+            <legend>Segmentation</legend>
+            <label class="field-label" for="clustering">Method</label>
+            <select id="clustering"><option value="ColorCluster">Color regions</option><option value="Binary">Black &amp; white</option><option value="Watershed">Watershed</option></select>
+            <label class="field-label" for="hierarchical">Layer composition</label>
+            <select id="hierarchical"><option value="Stacked">Stacked</option><option value="Cutout">Cutout</option></select>
+            <div class="pair"><div><label class="field-label" for="colorPrecision">Color precision</label><input id="colorPrecision" type="number" min="1" max="8" value="6"></div><div><label class="field-label" for="layerDifference">Layer difference</label><input id="layerDifference" type="number" min="0" max="255" value="16"></div></div>
+            <label class="field-label" for="filterSpeckle">Speckle filter <output id="speckleOut">4 px</output></label><input id="filterSpeckle" type="range" min="0" max="32" value="4">
+            <details class="advanced"><summary>Segmentation details</summary>
+              <div class="pair"><div><label class="field-label" for="binaryThreshold">Fixed threshold</label><input id="binaryThreshold" type="number" min="0" max="255" value="128"></div><div><label class="field-label" for="watershedDetail">Watershed detail</label><input id="watershedDetail" type="number" min="0" max="255" value="128"></div></div>
+              <label class="check-row"><input id="binaryAdaptive" type="checkbox"><span>Use adaptive threshold</span></label>
+              <div class="pair"><div><label class="field-label" for="binaryAdaptiveWindow">Adaptive window</label><input id="binaryAdaptiveWindow" type="number" min="3" step="2" value="15"></div><div><label class="field-label" for="binaryAdaptiveT">Adaptive bias</label><input id="binaryAdaptiveT" type="number" min="0" step="0.5" value="15"></div></div>
+            </details>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend>Path shape</legend>
+            <label class="field-label" for="mode">Curve mode</label>
+            <select id="mode"><option value="Spline">Smooth spline</option><option value="Polygon">Polygon</option><option value="Pixel">Pixel edges</option></select>
+            <div class="pair"><div><label class="field-label" for="cornerThreshold">Corner threshold</label><input id="cornerThreshold" type="number" min="0" max="180" value="60"></div><div><label class="field-label" for="spliceThreshold">Splice threshold</label><input id="spliceThreshold" type="number" min="0" max="180" value="45"></div></div>
+            <label class="field-label" for="lengthThreshold">Segment length</label><input id="lengthThreshold" type="number" min="0" step="0.25" value="4">
+            <details class="advanced"><summary>More path options</summary>
+              <div class="pair"><div><label class="field-label" for="maxIterations">Max iterations</label><input id="maxIterations" type="number" min="0" max="1000" value="10"></div><div><label class="field-label" for="simplify">Simplify tolerance</label><input id="simplify" type="number" min="0" step="0.1" placeholder="Off"></div></div>
+            </details>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend>Speed &amp; detail</legend>
+            <label class="field-label" for="traceSize">Trace resolution</label>
+            <select id="traceSize">
+              <option value="auto" selected>Auto · up to 224 px (recommended)</option>
+              <option value="original">Original size</option>
+              <option value="384">Long edge · 384 px</option>
+              <option value="288">Long edge · 288 px</option>
+              <option value="216">Long edge · 216 px</option>
+              <option value="75%">75% of original</option>
+              <option value="50%">50% of original</option>
+              <option value="25%">25% of original</option>
+            </select>
+            <div id="resolutionHint" class="resolution-hint">Choose an image to see its suggested trace size and time estimate.</div>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend>Color &amp; output</legend>
+            <div class="pair"><div><label class="field-label" for="maxColors">Limit colors</label><input id="maxColors" type="number" min="1" placeholder="No limit"></div><div><label class="field-label" for="pathPrecision">Path precision</label><select id="pathPrecision"><option value="2">2 decimals</option><option value="0">Whole pixels</option><option value="1">1 decimal</option><option value="3">3 decimals</option><option value="4">4 decimals</option><option value="null">Unrounded</option></select></div></div>
+            <label class="field-label" for="palette">Fixed palette <span class="hint">Optional hex colors, comma separated</span></label><input id="palette" type="text" placeholder="#e64b5d, #202535, #f2c84b">
+            <label class="field-label" for="optimize">SVG optimization</label><select id="optimize"><option value="1">Standard</option><option value="0">Off</option><option value="2">Maximum</option></select>
+          </fieldset>
+        </div>
+        <div class="settings-footer"><div class="privacy-note"><span>⌑</span><div><b>Your image stays local</b><small>Processed by the .NET engine on this computer.</small></div></div><button id="convert" class="primary-button" type="button" disabled>Convert to SVG <span>↗</span></button></div>
+      </aside>
+
+      <section class="preview-column">
+        <div class="panel image-panel">
+          <div class="panel-heading"><div><span class="step">02</span><h2>Source image</h2></div><span id="imageMeta" class="meta-label">No image loaded</span></div>
+          <label id="dropzone" class="dropzone" for="fileInput">
+            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif">
+            <div id="sourceEmpty" class="empty-state"><div class="upload-icon">↑</div><b>Drop an image here</b><span>or <u>browse files</u></span><small>PNG, JPG, WebP, GIF or BMP · up to 16 MP</small></div>
+            <img id="sourceImage" alt="Selected source image preview" hidden>
+          </label>
+        </div>
+        <div id="resultPanel" class="panel result-panel">
+          <div class="panel-heading"><div><span class="step">03</span><h2>Your vector</h2></div><div class="result-actions"><span id="resultMeta" class="meta-label">Waiting for conversion</span><button id="download" class="download-button" type="button" disabled>↓ <span>Download SVG</span></button></div></div>
+          <div id="progressWrap" class="conversion-progress" hidden>
+            <div class="progress-caption"><span id="progressLabel">Preparing image</span><span id="progressPercent">0%</span></div>
+            <div class="progress-track"><span id="progressBar"></span></div>
+            <div id="progressHint" class="progress-hint">Estimated time is approximate; image detail affects speed.</div>
+          </div>
+          <div id="resultCanvas" class="result-canvas"><div id="resultEmpty" class="result-empty"><div class="vector-icon">◇</div><b>Your SVG will appear here</b><span>Choose an image and start the conversion.</span></div><img id="resultImage" alt="Generated SVG preview" hidden></div>
+          <div id="errorMessage" class="error-message" role="alert" hidden></div>
+        </div>
+      </section>
+    </section>
+    <footer class="page-footer"><span>VTracer.NET · Local vectorization</span><span>Made for crisp edges and infinite scale</span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
