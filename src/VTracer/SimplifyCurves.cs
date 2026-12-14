@@ -1,5 +1,5 @@
 using FloCurves;
-using FloCurves.V0_8_0.Bezier;
+using FloCurves.V0_8_1.Bezier;
 using VisionCortex;
 
 namespace VTracer;
@@ -9,7 +9,7 @@ public interface ICurvePass
     void Apply(VectorDoc document);
 }
 
-/// <summary>Re-fits smooth runs of cubic contours with the direct flo_curves 0.8 fitter.</summary>
+/// <summary>Re-fits smooth runs of cubic contours with the direct flo_curves 0.8.1 fitter.</summary>
 public sealed class SimplifyCurves(double tolerance, double cornerThreshold) : ICurvePass
 {
     public double Tolerance { get; } = tolerance;
