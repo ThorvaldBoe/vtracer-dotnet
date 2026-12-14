@@ -14,7 +14,7 @@ $packages = @(
     [pscustomobject]@{
         Id = 'FloCurves.NET'; Assembly = 'FloCurves'; License = 'Apache-2.0'
         Dependencies = @{}
-        RequiredEntries = @('README.md', 'THIRD_PARTY_NOTICES.md', 'LICENSE/LICENSE')
+        RequiredEntries = @('README.md', 'THIRD_PARTY_NOTICES.md', 'LICENSE/LICENSE', 'LICENSES/roots-BSD-2-Clause.txt')
     }
     [pscustomobject]@{
         Id = 'VisionCortex.NET'; Assembly = 'VisionCortex'; License = 'MIT OR Apache-2.0'
