@@ -12,7 +12,7 @@ $packages = @(
         RequiredEntries = @('README.md', 'THIRD_PARTY_NOTICES.md', 'LICENSE/LICENSE', 'LICENSES/MIT-Brent.txt')
     }
     [pscustomobject]@{
-        Id = 'FloCurves.NET'; Assembly = 'FloCurves'; License = 'Apache-2.0'
+        Id = 'FloCurves.NET'; Assembly = 'FloCurves'; License = 'Apache-2.0 AND BSD-2-Clause'
         Dependencies = @{}
         RequiredEntries = @('README.md', 'THIRD_PARTY_NOTICES.md', 'LICENSE/LICENSE', 'LICENSES/roots-BSD-2-Clause.txt')
     }
