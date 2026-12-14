@@ -60,7 +60,7 @@ The target applies MIT OR Apache-2.0, following the pinned VTracer workspace dec
 
 ## Milestones
 1. [x] Inventory public API, modules, fixtures, and licensing/attribution.
-2. [x] Map core public contracts and dependency boundary; use VisionCortex 0.9.3 types for image, color, and point geometry. flo_curves 0.8.0 remains the direct VTracer curve-fitting dependency while VisionCortex carries its own flo_curves 0.3.1 behavior.
+2. [x] Map core public contracts and dependency boundary; use VisionCortex 0.9.3 types for image, color, and point geometry. The pinned Rust baselines use flo_curves 0.8.0 for VTracer 1.0.0 and 0.3.1 for VisionCortex 0.9.3; both harmonized .NET consumers use the shared flo_curves 0.8.1 fitting API.
 3. [x] Port data models and deterministic stages with focused parity tests: configuration/presets and segment keys, the segmentation/vector IR, fixed/adaptive binary, hierarchical color-cluster and watershed frontends, color fitters, direct flo_curves curve simplification, coordinate quantization and geometry cleanup, cancellation/progress contracts, cached sessions, and SVG serialization.
 4. [x] Port segmentation/composition, curve fitting, optimization, and SVG output, including end-to-end stacked and cutout pixel/polygon/spline paths, injectable pipeline stages, and separate segment/finish entry points.
 5. [x] Compare C# behavior to Rust expectations. Every pinned Rust test module has C# behavioral coverage; all 17 upstream golden outputs pass rendered comparisons, all 105 C# tests pass, and all 87 pinned Rust unit/integration tests plus 3 doctests pass. Differences and out-of-scope wrappers are recorded above.
