@@ -1,6 +1,6 @@
 # Third-party notices and dependency provenance
 
-This repository is the independent C# port target for [VTracer](https://github.com/visioncortex/vtracer), baseline 1.0.0 at commit f045d9e93ad89cbd0339d998a5337d3c8d937a75. No C# implementation or vendored dependency source is present yet. This inventory records the upstream dependency chain; update it when ported or bundled components are selected.
+This repository is the independent C# port of [VTracer](https://github.com/visioncortex/vtracer), baseline 1.0.0 at commit f045d9e93ad89cbd0339d998a5337d3c8d937a75. It references the sibling VisionCortex .NET project for shared value types; no Rust implementation source is copied into this repository. This inventory records source provenance and the dependency chain; update it if the port or bundled components change.
 
 ## Upstream dependency chain
 
@@ -11,6 +11,10 @@ This repository is the independent C# port target for [VTracer](https://github.c
 | roots | 0.0.8, commit 3caf9740f66aa213468136dea7a59d04a33cc0a7 ([source](https://github.com/vorot/roots/tree/3caf9740f66aa213468136dea7a59d04a33cc0a7)) | BSD-2-Clause | Transitive through flo_curves 0.8.0; license text is in [roots-dotnet](https://github.com/ThorvaldBoe/roots-dotnet/blob/main/LICENSE). |
 | flo_curves | 0.3.1, commit fccd933942532562557be2a61a706ebc0a1f1888 ([source](https://github.com/Logicalshift/flo_curves/tree/fccd933942532562557be2a61a706ebc0a1f1888)) | Apache-2.0 | Used by VisionCortex; the published package file listing contains no bundled LICENSE file. |
 | roots | 0.0.6, commit d086482984f5cf6704130aa181ba4efaf87dadb5 ([source](https://github.com/vorot/roots/tree/d086482984f5cf6704130aa181ba4efaf87dadb5)) | BSD-2-Clause | Transitive through VisionCortex -> flo_curves 0.3.1. |
+
+## Test-only rendering and upstream fixtures
+
+The test project uses Svg.Skia 5.2.1 and SkiaSharp.NativeAssets.Win32 4.148.0 (MIT) to render SVG snapshots; these are development-only dependencies and are not referenced by the VTracer library. `tests/VTracer.Tests/Fixtures/UpstreamVTracer1.0.0/` contains 17 generated SVG golden outputs copied from `visioncortex/vtracer` tag 1.0.0, commit `f045d9e93ad89cbd0339d998a5337d3c8d937a75`, under `crates/vtracer/tests/goldens/`. The upstream workspace declares MIT OR Apache-2.0; its root MIT notice is retained in [LICENSE-MIT](LICENSE-MIT). These are generated test snapshots; no Rust implementation source is included.
 
 Keep flo_curves 0.3.1 / roots 0.0.6 distinct from flo_curves 0.8.0 / roots 0.0.8. Do not collapse versions before reviewing API and behavior.
 

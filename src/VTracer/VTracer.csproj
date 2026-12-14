@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>VTracer</RootNamespace>
+    <AssemblyName>VTracer</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\visioncortex-dotnet\src\VisionCortex\VisionCortex.csproj" />
+    <ProjectReference Include="..\..\..\flo-curves-dotnet\src\FloCurves\FloCurves.csproj" />
+  </ItemGroup>
+</Project>

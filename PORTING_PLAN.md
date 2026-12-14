@@ -23,10 +23,34 @@ Use the Rust tests as behavioral QA: preserve segmentation, color, geometry, and
 ## Dependencies and duplicated versions
 VTracer directly uses flo_curves 0.8.0. VisionCortex 0.9.3 in the same stack uses flo_curves 0.3.1, which depends on roots 0.0.6; flo_curves 0.8.0 uses roots 0.0.8. Keep both curve and root baselines distinct pending API and behavior comparison.
 
+## Cross-project roadmap
+
+This section is the high-level roadmap for the four .NET repositories. Each repository's `PORTING_PLAN.md` remains the detailed record of its source baseline, API coverage, parity evidence, and open technical issues. Update this roadmap when a phase changes state or the dependency/runtime direction changes.
+
+| Phase | Status | Exit condition |
+|---|---|---|
+| 1. Pin upstream baselines, map dependency surfaces, and record licenses/notices | Complete for the current port scope; keep records current as code is added | Every ported component has an identified source version/commit and its applicable notices are represented in the distribution plan |
+| 2. Complete Roots.NET for the dependency surface | Complete per project status | Both versioned APIs needed by the stack are available and their source-derived checks pass |
+| 3. Complete Flow Curves.NET for the first VisionCortex/VTracer build | Complete for the current consumer scope; full upstream parity remains deferred | Required APIs for the current 0.3.1 and 0.8.0 dependency arrangement are available; after harmonization, simplify versioned APIs where the consumers no longer need them |
+| 4. Finish VisionCortex.NET | In progress | Required VisionCortex modules and consumer-facing behavior are implemented and validated against the pinned Rust baseline |
+| 5. Finish VTracer.NET against the current dependency arrangement | Complete for the .NET 8 port | VTracer pipeline stages are implemented and validated against its pinned Rust baseline; the combined .NET solution builds with all dependencies |
+| 6. Harmonize the Flow Curves dependency used by VisionCortex.NET and VTracer.NET | Planned after the first combined build | Choose a target version based on API/behavior compatibility, migrate VisionCortex, decide whether versioned APIs can be simplified, update dependency and attribution records, then validate both consumers together |
+| 7. Move the .NET projects from .NET 8 to .NET 10 | Planned after the dependency stack is working | All four solutions target the selected .NET 10 target framework and their documented validation passes |
+| 8. Create NuGet packages | Planned after the dependency and runtime targets are settled | Package VTracer.NET; assess and, where useful, package VisionCortex.NET, Flow Curves.NET, and Roots.NET. Validate package metadata, dependency versions, license/notice inclusion, and consumption from a clean sample project |
+| 9. Prepare the release surface | Planned | Review public APIs, documentation, examples, attribution/license files, package contents, and end-to-end validation for the intended distribution |
+| 10. Build a browser-based VTracer test app | Planned after the .NET implementation is usable | Run locally; upload an image, set conversion options, run VTracer, inspect the vector result, and download the SVG. Keep the app small and shape it so it can later be adapted for a public website without recreating the full upstream webpage. |
+
+The immediate objective is the first combined VTracer build using the currently ported dependency surfaces. Keep the Flow Curves version choice open until that build and the compatibility review provide evidence; the candidate should be recorded before changing VisionCortex. Defer Flow Curves' remaining full-parity work unless it blocks a required consumer API or a later compatibility decision.
+
+Cross-project decisions to preserve:
+- Keep the 0.3.1 and 0.8.0 Flow Curves baselines, and their corresponding Roots baselines, distinguishable until the harmonization phase is complete.
+- Preserving the original Rust version split is not a goal by itself. After the first combined build, converge dependencies and simplify or remove versioned .NET API surfaces where compatibility evidence and VTracer/VisionCortex needs support it; retain source provenance and required notices for adapted code.
+- Treat a dependency-version change as both an API and behavior migration; update the project reference, parity evidence, source provenance, and third-party notices together.
+- Keep .NET 10 as a separate migration after the first complete stack build so failures remain attributable to one change at a time.
+
 ## Licensing and attribution
 The target applies MIT OR Apache-2.0, following the pinned VTracer workspace declaration inherited by the core crate. The pinned root contains MIT text but no core LICENSE-APACHE; this target includes the standard Apache-2.0 text and records that source packaging gap. The dependency graph's separate notices and version duplication are documented in THIRD_PARTY_NOTICES.md.
 
-## Proposed C# structure
 ## Proposed C# structure
 - src/VTracer/: public configuration, pipeline contracts, intermediate representations, stages, and errors.
 - tests/VTracer.Tests/: behavioral tests, fixtures, and SVG/render comparisons.
@@ -34,19 +58,23 @@ The target applies MIT OR Apache-2.0, following the pinned VTracer workspace dec
 - VTracer.sln: library and test projects.
 
 ## Milestones
-1. Inventory public API, modules, fixtures, and licensing/attribution.
-2. Design the C# API and map each pipeline stage and extensibility contract.
-3. Port data models and deterministic stages with focused parity tests.
-4. Port segmentation/composition, curve fitting, optimization, and SVG output.
-5. Compare C# behavior to Rust expectations and document intentional differences.
+1. [x] Inventory public API, modules, fixtures, and licensing/attribution.
+2. [x] Map core public contracts and dependency boundary; use VisionCortex 0.9.3 types for image, color, and point geometry. flo_curves 0.8.0 remains the direct VTracer curve-fitting dependency while VisionCortex carries its own flo_curves 0.3.1 behavior.
+3. [x] Port data models and deterministic stages with focused parity tests: configuration/presets and segment keys, the segmentation/vector IR, fixed/adaptive binary, hierarchical color-cluster and watershed frontends, color fitters, direct flo_curves curve simplification, coordinate quantization and geometry cleanup, cancellation/progress contracts, cached sessions, and SVG serialization.
+4. [x] Port segmentation/composition, curve fitting, optimization, and SVG output, including end-to-end stacked and cutout pixel/polygon/spline paths, injectable pipeline stages, and separate segment/finish entry points.
+5. [x] Compare C# behavior to Rust expectations. Every pinned Rust test module has C# behavioral coverage; all 17 upstream golden outputs pass rendered comparisons, all 105 C# tests pass, and all 87 pinned Rust unit/integration tests plus 3 doctests pass. Differences and out-of-scope wrappers are recorded above.
 
 ## First-phase non-goals
-No C# implementation yet; no CLI, Python, Node, or web wrapper; no image decoding; no redesign or optimization; no additional license changes without source and attribution review; no upstream changes.
+No CLI, Python, Node, or web wrapper; no image decoding; no redesign or unrelated optimization; no additional license changes without source and attribution review; no upstream changes.
 ## QA approach
 
-Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity.
+Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity. The locked Rust suite was run from the pinned upstream checkout with Cargo output directed into a temporary target-local build directory: all 87 unit/integration tests and all 3 doctests passed. The target-local build directory was removed afterward, and the upstream checkout remained clean.
+
+## Current implementation status
+
+The initial .NET solution and test project are present. Configuration defaults/presets/segment keys, the public segmentation and vector IR, fixed/adaptive binary, hierarchical color-cluster, and watershed frontends, identity/fixed/automatic-palette/adjacent-layer color fitters, direct flo_curves curve simplification, quantization and cleanup optimizers, SVG path encoding, cancellation/progress contracts, cached interactive sessions, injectable region and mosaic segment curve fitting, and end-to-end stacked and cutout pixel/polygon/spline paths are implemented. Cutout composition flattens the visible layer partition, builds a shared boundary graph, and fits each common boundary once before composing closed region paths. Automatic palette selection votes for visible interior fills and pools thin-mark inks using cross-section backgrounds and histogram peaks. The watershed port builds a deterministic minimum spanning tree with volume persistence, supports cached detail cuts, performs mixture-gated boundary snapping, repairs small detached fragments, absorbs undersized regions, and emits a bounded stack of ancestor layers. All 105 authored C# tests pass under the standard VTracer solution using project references to the current VisionCortex and flo_curves targets. Coverage includes custom frontend/color-fitter/curve-pass composition in a hand-built pipeline; ink-support thresholds, fill-before-ink palette slot ordering, repeated blend rejection, thin-stroke support thresholds, and palette budgets; noisy watershed edges, genuine color notches preserved during boundary snapping, speckle-sized detached patches, deterministic watershed segmentation, single and nested rings, holes, checkerboards, fixed-threshold monotonicity, adaptive thresholding under uneven lighting, T-junction and degree-four pinch topology, disconnected and diagonal regions, uncovered outside pixels, randomized small-map cutout cases with pixel-center raster checks, monotone watershed recuts, area absorption, thin rows/columns, session parameter walks against one-shot rendering, monotone progress and callback cancellation, stacked/cutout interior equivalence across fit modes, backdrop show-through checks, optimization-level output-size checks, injected region and mosaic fitter dispatch, relative and absolute SVG path behavior across holes, spline simplification and anchor bounds, curve-pass corner/arc/ring invariants, mosaic color unions with area-weighted running means, outside and nonadjacent region separation, cutout gradient aggregation, pinned spline junctions, and rendered comparisons against all 17 pinned upstream golden SVGs. The golden comparisons exposed and drove fixes for disconnected contours after palette unions and missing staircase reduction in mosaic spline fitting; the progress checks also prompted monotone clamping around the VisionCortex progress estimate. Every pinned Rust test module now has corresponding C# behavioral coverage; the suites are not one-to-one because several Rust fixtures share C# cases and the C# suite adds extra edge-case checks. The complete pinned Rust suite also passes: 87 unit/integration tests and 3 doctests. The standard solution restore, build, and test pass against the current sibling VisionCortex and flo_curves project checkouts (SDK 10.0.401, target .NET 8). Those repositories have uncommitted follow-up source or documentation work; this VTracer run changed no sibling source files.
 
 
 ## License and notice files applied
 
-Applied profile: MIT OR Apache-2.0. The repository now contains LICENSE and THIRD_PARTY_NOTICES.md, plus LICENSE-MIT and LICENSE-APACHE. The notice file records the pinned source evidence and third-party material that must be carried forward. No C# implementation has been added.
+Applied profile: MIT OR Apache-2.0. The repository contains LICENSE and THIRD_PARTY_NOTICES.md, plus LICENSE-MIT and LICENSE-APACHE. The notice file records the pinned source evidence and third-party material that must be carried forward; update it when the implemented dependency stack changes.
