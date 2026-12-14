@@ -31,7 +31,7 @@ The first archive inspection found that FloCurves.NET's package omitted the sepa
 
 The four README quick-start examples were combined in a temporary consumer project. It restored from only the local package feed using an isolated package cache, built with zero warnings and errors, and ran successfully: the root solver returned 1 and 2, Flow Curves fit two cubics, VisionCortex emitted a closed boundary, and VTracer produced an SVG.
 
-The merged `NuGet package chain` workflow builds the feed and a clean consumer, verifies package metadata/content, then runs Release suites for all four libraries. The latest run after the README, package audit, and compound-license changes must pass before phase 9 is marked complete.
+The merged [`NuGet package chain` workflow run 10](https://github.com/ThorvaldBoe/vtracer-dotnet/actions/runs/49414700729) passed on `main` after the README, package audit, and compound-license changes. It rebuilt the feed and clean consumer, verified all four package archives, and passed the Release suites: Roots 29/29, Flow Curves 1,969/1,969, VisionCortex 299/299, and VTracer 105/105.
 
 ## Release boundaries
 
