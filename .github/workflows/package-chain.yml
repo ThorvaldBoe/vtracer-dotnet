@@ -36,15 +36,15 @@ on:
       roots_ref:
         description: Roots.NET ref to package
         required: true
-        default: codex/nuget-packages
+        default: main
       flo_curves_ref:
         description: Flow Curves.NET ref to package
         required: true
-        default: codex/nuget-packages
+        default: main
       vision_cortex_ref:
         description: VisionCortex.NET ref to package
         required: true
-        default: codex/nuget-packages
+        default: main
 
 permissions:
   contents: read
@@ -64,21 +64,21 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: ThorvaldBoe/roots-dotnet
-          ref: ${{ github.event_name == 'pull_request' && 'codex/nuget-packages' || (inputs.roots_ref || 'main') }}
+          ref: ${{ inputs.roots_ref || 'main' }}
           path: dependencies/roots-dotnet
 
       - name: Check out Flow Curves.NET
         uses: actions/checkout@v6
         with:
           repository: ThorvaldBoe/flo-curves-dotnet
-          ref: ${{ github.event_name == 'pull_request' && 'codex/nuget-packages' || (inputs.flo_curves_ref || 'main') }}
+          ref: ${{ inputs.flo_curves_ref || 'main' }}
           path: dependencies/flo-curves-dotnet
 
       - name: Check out VisionCortex.NET
         uses: actions/checkout@v6
         with:
           repository: ThorvaldBoe/visioncortex-dotnet
-          ref: ${{ github.event_name == 'pull_request' && 'codex/nuget-packages' || (inputs.vision_cortex_ref || 'main') }}
+          ref: ${{ inputs.vision_cortex_ref || 'main' }}
           path: dependencies/visioncortex-dotnet
 
       - name: Set up .NET 10
