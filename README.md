@@ -4,9 +4,9 @@ A .NET 10 port of [VTracer](https://github.com/visioncortex/vtracer), the raster
 
 ## Package status
 
-The candidate package is `VTracer.NET 0.1.0-preview.1`. It depends on `VisionCortex.NET` and `FloCurves.NET`; NuGet restores both transitively. The coordinated packages have been built and validated from a local feed, but none has been published to nuget.org yet.
+[VTracer.NET 0.1.0-preview.1](https://www.nuget.org/packages/VTracer.NET/0.1.0-preview.1) is published on NuGet.org. NuGet restores VisionCortex.NET and FloCurves.NET transitively. The preview API may change.
 
-Planned package reference:
+Package reference:
 
 ```xml
 <PackageReference Include="VTracer.NET" Version="0.1.0-preview.1" />
