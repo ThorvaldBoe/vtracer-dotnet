@@ -35,4 +35,4 @@ The merged [`NuGet package chain` workflow run 10](https://github.com/ThorvaldBo
 
 ## Release boundaries
 
-The coordinated preview packages remain unpublished. Public publishing, NuGet package-ID/prefix availability, stable-version selection, and a final publication approval remain future release decisions. Full FloCurves/VisionCortex parity is not a release prerequisite for the current VTracer-required surface; the known scope and remaining parity work stay visible in the linked porting plans.
+The coordinated `0.1.0-preview.1` packages are published on NuGet.org and a fresh public-feed consumer passed after indexing. Stable-version selection and any prefix reservation remain future decisions. See [the release record](PREVIEW_RELEASE.md). Full FloCurves/VisionCortex parity is not a release prerequisite for the current VTracer-required surface; the known scope and remaining parity work stay visible in the linked porting plans.

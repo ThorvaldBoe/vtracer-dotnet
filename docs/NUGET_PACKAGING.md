@@ -9,7 +9,7 @@ The four libraries use coordinated preview packages while the public API and pac
 | `VisionCortex.NET` | `0.1.0-preview.1` | `MIT OR Apache-2.0` | `FloCurves.NET 0.1.0-preview.1` |
 | `VTracer.NET` | `0.1.0-preview.1` | `MIT OR Apache-2.0` | `VisionCortex.NET 0.1.0-preview.1`, `FloCurves.NET 0.1.0-preview.1` |
 
-These are local development packages only. The feed is ignored by Git and no package is published by the local packaging workflow.
+The local feed is ignored by Git and the local packaging workflow does not publish. The coordinated preview is now available on NuGet.org; see [the release record](PREVIEW_RELEASE.md).
 
 The `NuGet package chain` GitHub Actions workflow checks out the four repositories, builds this same feed, runs the clean consumer, then runs the four Release suites. Pull requests use the `codex/nuget-packages` refs for the three dependency repositories so the coordinated package changes can be validated before merge. Pushes to `main` use dependency `main` refs. Manual runs allow each dependency ref to be selected.
 
