@@ -38,3 +38,12 @@ Source commits used for that build:
 - VTracer.NET: `46dd9233af75145de633d9c459d7f563ed6cf259`
 
 Public publication and the NuGet.org-only installation check remain pending.
+
+## Trusted publishing setup
+
+1. In NuGet.org Trusted Publishing, create a policy for owner `ThorvaldBoe`, repository `vtracer-dotnet`, workflow file `publish-preview.yml`, and environment `nuget-preview`. Select the intended NuGet account or organization and allow new packages.
+2. In GitHub, create the `nuget-preview` environment, restrict it to `main`, and configure required reviewers if available. Set the repository variable `NUGET_USER` to the NuGet profile username.
+3. Merge this change. Run **Publish coordinated NuGet preview** from `main` with `publish` disabled to validate the pinned build. After owner approval, run it with `publish` enabled. The workflow obtains a short-lived key, publishes in dependency order, and tests a fresh NuGet.org-only consumer.
+4. If a push fails partway through, inspect NuGet.org before retrying. Existing versions cannot be overwritten. Publish only the missing packages from the same source commits.
+
+See [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing). No API key is stored in the repository.
