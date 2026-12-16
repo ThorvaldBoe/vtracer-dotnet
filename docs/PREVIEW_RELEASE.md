@@ -1,6 +1,6 @@
 # Coordinated preview release
 
-Candidate version: `0.1.0-preview.1`. Target framework: .NET 10. These packages remain unpublished until the owner approves publication.
+Candidate version: `0.1.0-preview.1`. Target framework: .NET 10. The coordinated preview packages are published on NuGet.org.
 
 ## Package notes
 
@@ -37,7 +37,7 @@ Source commits used for that build:
 - VisionCortex.NET: `49d8e536afe3028aae1d195f130f2bf2ea64db9f`
 - VTracer.NET: `46dd9233af75145de633d9c459d7f563ed6cf259`
 
-Public publication and the NuGet.org-only installation check remain pending.
+Publication completed through [the release run](https://github.com/ThorvaldBoe/vtracer-dotnet/actions/runs/49904477244). The initial public restore ran before indexing completed. After indexing, the isolated NuGet.org-only consumer restored all four packages and produced SVG.
 
 ## Trusted publishing setup
 
@@ -47,3 +47,12 @@ Public publication and the NuGet.org-only installation check remain pending.
 4. If a push fails partway through, inspect NuGet.org before retrying. Existing versions cannot be overwritten. Publish only the missing packages from the same source commits.
 
 See [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing). No API key is stored in the repository.
+
+## Published packages
+
+- [Roots.NET 0.1.0-preview.1](https://www.nuget.org/packages/Roots.NET/0.1.0-preview.1)
+- [FloCurves.NET 0.1.0-preview.1](https://www.nuget.org/packages/FloCurves.NET/0.1.0-preview.1)
+- [VisionCortex.NET 0.1.0-preview.1](https://www.nuget.org/packages/VisionCortex.NET/0.1.0-preview.1)
+- [VTracer.NET 0.1.0-preview.1](https://www.nuget.org/packages/VTracer.NET/0.1.0-preview.1)
+
+All four pushes returned HTTP 201. The fresh-cache consumer was verified after the public indexes became available. No packages were pushed a second time.
