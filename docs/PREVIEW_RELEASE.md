@@ -25,3 +25,16 @@ On 2026-12-16 the NuGet.org V3 flat-container index returned HTTP 404 for each o
 6. Update the four READMEs and release notes to reflect the published versions.
 
 See [NuGet packaging](NUGET_PACKAGING.md), [release-surface review](RELEASE_SURFACE_REVIEW.md), and [Microsoft's publishing guide](https://learn.microsoft.com/nuget/nuget-org/publish-a-package).
+
+## Candidate validation
+
+The merged [package-chain run](https://github.com/ThorvaldBoe/vtracer-dotnet/actions/runs/49882439549) passed. A separate clean-clone Release build produced all four packages and passed archive metadata checks and the local-feed SVG consumer smoke test.
+
+Source commits used for that build:
+
+- Roots.NET: `bead51899661346af8721591a12003b1b8eadbc3`
+- FloCurves.NET: `8df4ee196e9db58bca172270821beac3d2b51744`
+- VisionCortex.NET: `49d8e536afe3028aae1d195f130f2bf2ea64db9f`
+- VTracer.NET: `46dd9233af75145de633d9c459d7f563ed6cf259`
+
+Public publication and the NuGet.org-only installation check remain pending.
