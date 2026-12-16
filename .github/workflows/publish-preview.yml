@@ -79,3 +79,8 @@ jobs:
             dotnet nuget push $package --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY
             if ($LASTEXITCODE -ne 0) { throw "Publishing $id failed" }
           }
+
+      - name: Verify public NuGet installation
+        if: ${{ inputs.publish }}
+        shell: pwsh
+        run: ./tools/Test-PublishedNuGetConsumer.ps1
