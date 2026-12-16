@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   preview:
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: windows-latest
     environment: nuget-preview
     permissions:
@@ -59,6 +60,19 @@ jobs:
             -VisionCortexProject "$env:GITHUB_WORKSPACE/dependencies/visioncortex-dotnet/src/VisionCortex/VisionCortex.csproj" `
             -FeedPath $feed
           ./tools/Test-NuGetPackageContents.ps1 -FeedPath $feed
+
+      - name: Check public versions before publishing
+        if: ${{ inputs.publish }}
+        shell: pwsh
+        run: |
+          foreach ($id in 'roots.net', 'flocurves.net', 'visioncortex.net', 'vtracer.net') {
+            $response = Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/$id/index.json" -SkipHttpErrorCheck
+            if ($response.StatusCode -eq 404) { continue }
+            if ($response.StatusCode -ne 200) { throw "Cannot check $id on NuGet.org" }
+            if (($response.Content | ConvertFrom-Json).versions -contains '0.1.0-preview.1') {
+              throw "$id 0.1.0-preview.1 already exists. Inspect the public packages before retrying."
+            }
+          }
 
       - name: Obtain temporary NuGet credentials
         if: ${{ inputs.publish }}
