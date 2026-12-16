@@ -199,6 +199,23 @@ async function convert() {
 }
 
 $('fileInput').addEventListener('change', (event) => setImage(event.target.files[0]));
+$('loadSample').addEventListener('click', async () => {
+  const button = $('loadSample');
+  button.disabled = true;
+  try {
+    const response = await fetch('/samples/shapes.png');
+    if (!response.ok) throw new Error('The sample image could not be loaded.');
+    const blob = await response.blob();
+    const selection = new DataTransfer();
+    selection.items.add(new File([blob], 'shapes.png', { type: 'image/png' }));
+    $('fileInput').files = selection.files;
+    $('fileInput').dispatchEvent(new Event('change', { bubbles: true }));
+  } catch (error) {
+    showError(error.message || 'The sample image could not be loaded.');
+  } finally {
+    button.disabled = false;
+  }
+});
 $('convert').addEventListener('click', convert);
 $('traceSize').addEventListener('change', updateResolutionHint);
 $('filterSpeckle').addEventListener('input', (event) => $('speckleOut').textContent = `${event.target.value} px`);

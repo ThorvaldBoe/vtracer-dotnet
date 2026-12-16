@@ -22,6 +22,8 @@ dotnet run
 
 The app listens on `http://127.0.0.1:5077` and opens the UI in your browser. If it does not open automatically, visit that address. Stop the server with Ctrl+C.
 
+Browse for an image or drag one onto the source panel. **Try sample** loads a bundled PNG through the same file input handler. Choose the trace options, select **Convert to SVG**, inspect the preview, and select **Download SVG** to save the result.
+
 Images are processed by the local .NET process and are not uploaded to a remote service. The current upload limit is 16 megapixels. The app consumes `VTracer.NET` from the local package feed, with VisionCortex.NET and FloCurves.NET resolved transitively.
 
 The trace-size control defaults to Auto (a 224 px maximum edge) for an estimated short wait. You can choose the original dimensions or other scale presets; downscaled traces retain the original SVG dimensions. The estimate is calibrated from one detailed illustration, so it is only a guide. The progress display combines VTracer's phase callbacks with that estimate. The server processes one trace at a time to avoid piling up CPU- and memory-heavy jobs. See [the benchmark notes](PERFORMANCE.md) for measurements and limits.
