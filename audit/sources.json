@@ -1,0 +1,36 @@
+{
+  "synthetic": "audit/generate.py, formulas and seeds embedded; 2x2 coverage sampling where listed",
+  "generated-forest.png": {
+    "source": "built-in image_gen",
+    "seed": "unavailable",
+    "prompt": "Photorealistic natural texture reference photograph for raster vectorization testing. Close-up of a sunlit mossy forest floor with small fern fronds, tiny pebbles and textured bark, detailed organic edges, realistic natural daylight, no text, no borders, no watermark.",
+    "license": "AI-generated for this audit; no external license asserted"
+  },
+  "unsplash-luciano.jpg": {
+    "source": "https://unsplash.com/photos/LATYeZyw88c ; pinned VTracer docs/assets/samples/angel-luciano-LATYeZyw88c-unsplash-s.jpg",
+    "license": "Unsplash License https://unsplash.com/license ; verify individual rights before reuse"
+  },
+  "sha256": {
+    "alpha.png": "7e1d158497ae8bc44957caab20b64820d41275a913db219050daca8932e26eb2",
+    "bands.png": "e0c18b4d29545ae27754c9773ce64f5661a1e46f3196e28ad95c05292453fb84",
+    "checker.png": "0eab871cda17b8bd412f18e09f3262fb89ffd20a6cccd44a45a4915b1e2cbd17",
+    "curves.png": "50c76eade93a864d0c73f0f30c05c43a3e5848dc7322e81a659a577b0b5b4791",
+    "generated-forest.png": "9f6158620cde3aa536f3a5a2a23a52c2cb138c7cba5cc26c55ed2b52c8269191",
+    "gradient.png": "b87ffa88e9f93f94b1d068c7d4c82d411f5bd11033d6498431843da2d9a19150",
+    "holes.png": "0cefe731ebd06cfcb9143ae529a62ea4dd8caabe7c0c4e7e8dd9df7134c05c1d",
+    "icons.png": "108d9477bad16c6bca90c738b93e651aad5080c3e1367625b85e64f1be5a8289",
+    "junction.png": "dbacf065f6c4b2cf61c41a42709f488810ed55fbe3191f1ba45c17f335f3623c",
+    "landscape.png": "c32d80dd6720e46d7e2ae60825259ef1ee24c06c89b0edb4662a08be3eeefd79",
+    "line-art.png": "f4c9af8a5007e2447ce2f46cac1e44f908bd4fbeeaa551ba535eb390ce697cbb",
+    "mark.png": "3d656d45bb417626e71374da3151de85c00073284d90b16de08771ae6a519f69",
+    "noise.png": "def8b8718a3a472810fe42178cc114cd71ea9eb617ede74e312a7ca6f2299330",
+    "panorama.png": "93dd2f6bc420839c49560c72f9461678dbc6d8dadcaa6865bb74ce381f9585d9",
+    "radial.png": "89e21f7c110b7ef7fc80c76d7b8c424e6314f77fc2a96cc62385664c7ba833b5",
+    "ring.png": "4ad262fd5ad7574f51f90933203327d4033a4e16433d9dbca3d97e458f65affc",
+    "scan.png": "fc8b1b302ca30fee31e527367c607bfae506ec48761ee7c2ad1544d242d7433c",
+    "text.png": "237bbed9958da4a973f28d1347f5ff2a05ff39d2fbae6854f53cdf8e6b4938fd",
+    "thin.png": "4e60d5079a9e5e9937244956fea9be954a7d4c3990e07b9e54baa04935a734a4",
+    "tiny.png": "efa1a7383bf7098f37bc3166789159396128451880b0e5fcef010befe7402c33",
+    "unsplash-luciano.jpg": "c765c495b6afca7995985e50bd792ecc3b0236cd89a7c9c063cf12ee69760d03"
+  }
+}

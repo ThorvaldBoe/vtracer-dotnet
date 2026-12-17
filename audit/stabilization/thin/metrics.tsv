@@ -1,0 +1,10 @@
+fixture	implementation	true_positive	false_negative	false_positive	true_negative	recall	false_positive_rate
+diagonal	dotnet-default	0	64	0	4032	0.000000	0.000000
+diagonal	dotnet-preserve	64	0	0	4032	1.000000	0.000000
+diagonal	potrace	52	12	0	4032	0.812500	0.000000
+crossing	dotnet-default	131	121	125	3719	0.519841	0.032518
+crossing	dotnet-preserve	252	0	0	3844	1.000000	0.000000
+crossing	potrace	167	85	0	3844	0.662698	0.000000
+ring	dotnet-default	156	0	0	3940	1.000000	0.000000
+ring	dotnet-preserve	156	0	0	3940	1.000000	0.000000
+ring	potrace	156	0	0	3940	1.000000	0.000000

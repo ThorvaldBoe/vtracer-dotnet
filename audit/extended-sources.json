@@ -1,0 +1,31 @@
+{
+  "cc0-manuscript.jpg": {
+    "title": "Manuscript without cover",
+    "creator": "Godfried Croenen",
+    "source": "https://commons.wikimedia.org/wiki/File:Manuscript_without_cover.jpg",
+    "license": "CC0 1.0",
+    "sha256": "6bdc94bfbcf7811eeb04ed43ee02c943069766cabcc8520d650c51367ecf2c8b"
+  },
+  "blue-marble.jpg": {
+    "title": "The Blue Marble",
+    "creator": "Apollo 17 crew, NASA; cropped and color adjusted by Deglr6328",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Blue_Marble.jpg",
+    "license": "Public domain, NASA US government work",
+    "sha256": "d6ab261ee56ffc387faba79d8e85cdfd04b90130bfc0858dc34e89b3c1440e4d"
+  },
+  "voynich-page.jpg": {
+    "title": "Voynich Manuscript page 149",
+    "creator": "Unknown; source Beinecke Rare Book & Manuscript Library",
+    "source": "https://commons.wikimedia.org/wiki/File:Voynich_Manuscript_(149).jpg",
+    "license": "Public domain in US; see source for jurisdiction details",
+    "sha256": "909b135dd38038b656d57f9d6929108abfd13577a75800c0addffceec92ba6e6"
+  },
+  "unsplash-luciano-full.jpg": {
+    "title": "Angel Luciano photograph",
+    "creator": "Angel Luciano",
+    "source": "https://unsplash.com/photos/LATYeZyw88c",
+    "distribution": "VTracer pinned source docs/assets/samples/angel-luciano-LATYeZyw88c-unsplash.jpg",
+    "license": "Unsplash License https://unsplash.com/license",
+    "sha256": "38394a51145c1e655698d2451d0cc879c5dcc9fea3c6111f89ef86064aa45fff"
+  }
+}

@@ -46,16 +46,33 @@ public sealed class WatershedHierarchy
         int w = image.Width, h = image.Height, n = checked(w * h);
         if (n == 1) return new(w, h, [], [], []);
 
-        var candidates = new List<(int A, int B, byte Weight, int Id)>(checked((w - 1) * h + w * (h - 1)));
+        int edgeCount = checked((w - 1) * h + w * (h - 1));
+        var candidates = new (int A, int B, byte Weight)[edgeCount];
+        var pixels = new Color[n];
+        for (int p = 0; p < n; p++) pixels[p] = image.GetPixelAt(p);
+        var offsets = new int[256];
         int id = 0;
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
                 int p = y * w + x;
-                if (x + 1 < w) candidates.Add((p, p + 1, Difference(image.GetPixel(x, y), image.GetPixel(x + 1, y)), id++));
-                if (y + 1 < h) candidates.Add((p, p + w, Difference(image.GetPixel(x, y), image.GetPixel(x, y + 1)), id++));
+                if (x + 1 < w) Add(p, p + 1);
+                if (y + 1 < h) Add(p, p + w);
             }
-        candidates.Sort(static (a, b) => { int c = a.Weight.CompareTo(b.Weight); return c != 0 ? c : a.Id.CompareTo(b.Id); });
+        void Add(int a, int b)
+        {
+            byte weight = Difference(pixels[a], pixels[b]);
+            candidates[id++] = (a, b, weight);
+            offsets[weight]++;
+        }
+        // Stable counting sort preserves the original row-major order for equal weights.
+        int position = 0;
+        for (int weight = 0; weight < offsets.Length; weight++)
+        {
+            int count = offsets[weight]; offsets[weight] = position; position += count;
+        }
+        var sorted = new (int A, int B, byte Weight)[edgeCount];
+        foreach (var edge in candidates) sorted[offsets[edge.Weight]++] = edge;
 
         int nodes = checked(2 * n - 1), root = nodes - 1;
         var parent = Enumerable.Repeat(-1, nodes).ToArray();
@@ -65,7 +82,7 @@ public sealed class WatershedHierarchy
         var uf = new UnionFind(n);
         var componentNode = Enumerable.Range(0, n).ToArray();
         int next = n, k = 0;
-        foreach (var edge in candidates)
+        foreach (var edge in sorted)
         {
             int a = uf.Find(edge.A), b = uf.Find(edge.B);
             if (a == b) continue;
@@ -93,8 +110,41 @@ public sealed class WatershedHierarchy
         var persistence = new ulong[n - 1];
         for (int i = 0; i < persistence.Length; i++)
             persistence[i] = Math.Min(corrected[children[i].A], corrected[children[i].B]);
-        var order = Enumerable.Range(0, n - 1).OrderBy(i => persistence[i]).ThenBy(i => i).ToArray();
+        var order = SortPersistence(persistence);
         return new(w, h, mst, persistence, order);
+    }
+
+    private static int[] SortPersistence(ulong[] values)
+    {
+        // Stable radix passes retain ascending node index for equal persistence.
+        var order = new int[values.Length];
+        ulong usedBits = 0;
+        for (int i = 0; i < values.Length; i++) { order[i] = i; usedBits |= values[i]; }
+        if (values.Length < 256)
+        {
+            Array.Sort(order, (a, b) =>
+            {
+                int comparison = values[a].CompareTo(values[b]);
+                return comparison != 0 ? comparison : a.CompareTo(b);
+            });
+            return order;
+        }
+        var scratch = new int[values.Length];
+        Span<int> counts = stackalloc int[256];
+        for (int shift = 0; (usedBits >> shift) != 0; shift += 8)
+        {
+            counts.Clear();
+            foreach (int index in order) counts[(int)((values[index] >> shift) & 255)]++;
+            int offset = 0;
+            for (int i = 0; i < counts.Length; i++)
+            {
+                int count = counts[i]; counts[i] = offset; offset += count;
+            }
+            foreach (int index in order) scratch[counts[(int)((values[index] >> shift) & 255)]++] = index;
+            (order, scratch) = (scratch, order);
+            if (shift == 56) break;
+        }
+        return order;
     }
 
     public Segmentation Cut(ColorImage image, uint detail, int minArea = 0)
@@ -313,14 +363,15 @@ public sealed class WatershedHierarchy
 
     private void AbsorbSnappedFragments(ColorImage image, int[] labels, List<int> areas, List<long[]> sums)
     {
-        var visited = new bool[labels.Length];
+        var visited = new int[labels.Length];
         var component = new List<int>(SnapFragmentMax + 1);
         var rim = new List<int>();
         for (int start = 0; start < labels.Length; start++)
         {
-            if (visited[start]) continue;
+            if (visited[start] != 0) continue;
             int label = labels[start];
-            component.Clear(); rim.Clear(); component.Add(start); visited[start] = true;
+            int stamp = start + 1;
+            component.Clear(); rim.Clear(); component.Add(start); visited[start] = stamp;
             bool tooLarge = false;
             for (int cursor = 0; cursor < component.Count && !tooLarge; cursor++)
             {
@@ -333,12 +384,12 @@ public sealed class WatershedHierarchy
                 {
                     if (next < 0) return;
                     if (labels[next] != label) { rim.Add(labels[next]); return; }
-                    if (visited[next])
+                    if (visited[next] != 0)
                     {
-                        if (!component.Contains(next)) tooLarge = true;
+                        if (visited[next] != stamp) tooLarge = true;
                         return;
                     }
-                    visited[next] = true;
+                    visited[next] = stamp;
                     component.Add(next);
                     if (component.Count > SnapFragmentMax) tooLarge = true;
                 }
@@ -350,8 +401,14 @@ public sealed class WatershedHierarchy
                 var color = image.GetPixel(pixel % _width, pixel / _width);
                 fragmentSum[0] += color.R; fragmentSum[1] += color.G; fragmentSum[2] += color.B;
             }
-            int target = rim.Distinct().OrderBy(region => MeanDifference(fragmentSum, component.Count, sums[region], areas[region]))
-                .ThenBy(static region => region).First();
+            int target = -1;
+            long best = long.MaxValue;
+            foreach (int region in rim)
+            {
+                long difference = MeanDifference(fragmentSum, component.Count, sums[region], areas[region]);
+                if (difference < best || difference == best && region < target)
+                { target = region; best = difference; }
+            }
             foreach (int pixel in component)
             {
                 var color = image.GetPixel(pixel % _width, pixel / _width);

@@ -1,0 +1,10 @@
+landscape-default-water rep=1 holes=3.49ms boundary=6.63ms smooth=0.62ms fit=2.93ms
+landscape-default-water rep=2 holes=22.38ms boundary=4.71ms smooth=0.51ms fit=3.66ms
+gradient-default-water rep=1 holes=4.41ms boundary=7.74ms smooth=0.18ms fit=2.43ms
+gradient-default-water rep=2 holes=3.77ms boundary=6.44ms smooth=0.15ms fit=2.13ms
+radial-default-water rep=1 holes=4.51ms boundary=7.38ms smooth=1.44ms fit=7.14ms
+radial-default-water rep=2 holes=4.04ms boundary=7.35ms smooth=1.49ms fit=7.11ms
+forest-default-water rep=1 holes=12.51ms boundary=5.37ms smooth=1.78ms fit=8.44ms
+forest-default-water rep=2 holes=12.86ms boundary=5.16ms smooth=1.66ms fit=4.94ms
+luciano-default-water rep=1 holes=7.04ms boundary=6.40ms smooth=0.96ms fit=3.92ms
+luciano-default-water rep=2 holes=6.73ms boundary=3.84ms smooth=0.55ms fit=1.69ms

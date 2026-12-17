@@ -6,6 +6,28 @@ namespace VTracer.Tests;
 public sealed class WatershedTests
 {
     [Fact]
+    public void PersistenceRadixSortMatchesStableComparisonSort()
+    {
+        var sort = typeof(WatershedHierarchy).GetMethod("SortPersistence",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var random = new Random(713);
+        foreach (int length in new[] { 0, 1, 255, 256, 1024, 8192 })
+        foreach (int bits in new[] { 0, 8, 24, 40, 64 })
+        {
+            var values = new ulong[length];
+            for (int i = 0; i < length; i++)
+            {
+                ulong raw = ((ulong)(uint)random.NextInt64(0, 1L << 32) << 32) |
+                    (uint)random.NextInt64(0, 1L << 32);
+                values[i] = bits == 64 ? raw : raw & ((1UL << bits) - 1);
+                if (i % 5 == 0) values[i] = 0;
+            }
+            var expected = Enumerable.Range(0, length).OrderBy(i => values[i]).ToArray();
+            Assert.Equal(expected, (int[])sort.Invoke(null, [values])!);
+        }
+    }
+
+    [Fact]
     public void UniformImageAtZeroDetailProducesOneFullCanvasLayer()
     {
         var image = new ColorImage(3, 2);

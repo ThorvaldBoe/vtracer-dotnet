@@ -10,6 +10,7 @@ public sealed class SvgWriter
     public bool Relative { get; init; } = true;
     public bool Shorthands { get; init; } = true;
     public uint? Precision { get; init; } = 2;
+    public bool WriteAlpha { get; init; }
 
     public string Write(VectorDoc doc)
     {
@@ -19,41 +20,94 @@ public sealed class SvgWriter
         output.Append("<!-- Generator: visioncortex VTracer 1.0.0 -->\n");
         output.Append(CultureInfo.InvariantCulture, $"<svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" width=\"{doc.Width}\" height=\"{doc.Height}\">\n");
 
+        var gradients = new Dictionary<GradientPaint, string>();
+        foreach (var shape in doc.Shapes)
+            if (shape.Gradient is { } gradient && !gradients.ContainsKey(gradient))
+                gradients.Add(gradient, "gradient" + gradients.Count.ToString(CultureInfo.InvariantCulture));
+        if (gradients.Count > 0)
+        {
+            output.Append("<defs>\n");
+            foreach (var (gradient, id) in gradients) WriteGradient(output, gradient, id);
+            output.Append("</defs>\n");
+        }
+        string Fill(Shape shape) => shape.Gradient is { } gradient
+            ? "url(#" + gradients[gradient] + ")" : shape.Paint.Color.ToHexString();
+
         if (Shorthands)
         {
             for (var i = 0; i < doc.Shapes.Count;)
             {
                 var fill = Fill(doc.Shapes[i]);
+                byte alpha = EffectiveAlpha(doc.Shapes[i]);
                 var end = i + 1;
-                while (end < doc.Shapes.Count && Fill(doc.Shapes[end]) == fill) end++;
+                while (end < doc.Shapes.Count && Fill(doc.Shapes[end]) == fill && EffectiveAlpha(doc.Shapes[end]) == alpha) end++;
                 if (end - i > 1)
                 {
-                    output.Append("<g fill=\"").Append(fill).Append("\">\n");
-                    for (var j = i; j < end; j++) WritePath(output, doc.Shapes[j], false);
+                    output.Append("<g fill=\"").Append(fill).Append('"');
+                    WriteOpacity(output, alpha);
+                    output.Append(">\n");
+                    for (var j = i; j < end; j++) WritePath(output, doc.Shapes[j], false, Fill(doc.Shapes[j]));
                     output.Append("</g>\n");
                 }
-                else WritePath(output, doc.Shapes[i], true);
+                else WritePath(output, doc.Shapes[i], true, fill);
                 i = end;
             }
         }
         else
         {
-            foreach (var shape in doc.Shapes) WritePath(output, shape, true);
+            foreach (var shape in doc.Shapes) WritePath(output, shape, true, Fill(shape));
         }
 
         return output.Append("</svg>\n").ToString();
     }
 
-    private void WritePath(StringBuilder output, Shape shape, bool includeFill)
+    private void WritePath(StringBuilder output, Shape shape, bool includeFill, string fill)
     {
         var data = Encode(shape.Path);
         if (data.Length == 0) return;
         output.Append("<path d=\"").Append(data).Append('"');
-        if (includeFill) output.Append(" fill=\"").Append(Fill(shape)).Append('"');
+        if (includeFill)
+        {
+            output.Append(" fill=\"").Append(fill).Append('"');
+            WriteOpacity(output, EffectiveAlpha(shape));
+        }
         output.Append("/>\n");
     }
 
-    private static string Fill(Shape shape) => shape.Paint.Color.ToHexString();
+    private byte EffectiveAlpha(Shape shape) => WriteAlpha ? shape.Paint.Color.A : (byte)255;
+
+    private static void WriteOpacity(StringBuilder output, byte alpha)
+    {
+        if (alpha == 255) return;
+        output.Append(" fill-opacity=\"").Append((alpha / 255.0).ToString("0.########", CultureInfo.InvariantCulture)).Append('"');
+    }
+
+    private static void WriteGradient(StringBuilder output, GradientPaint gradient, string id)
+    {
+        static string Number(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
+        string tag;
+        switch (gradient)
+        {
+            case LinearGradientPaint linear:
+                tag = "linearGradient";
+                output.Append('<').Append(tag).Append(" id=\"").Append(id)
+                    .Append("\" gradientUnits=\"userSpaceOnUse\" x1=\"").Append(Number(linear.Start.X))
+                    .Append("\" y1=\"").Append(Number(linear.Start.Y)).Append("\" x2=\"").Append(Number(linear.End.X))
+                    .Append("\" y2=\"").Append(Number(linear.End.Y)).Append("\">\n");
+                break;
+            case RadialGradientPaint radial:
+                tag = "radialGradient";
+                output.Append('<').Append(tag).Append(" id=\"").Append(id)
+                    .Append("\" gradientUnits=\"userSpaceOnUse\" cx=\"").Append(Number(radial.Center.X))
+                    .Append("\" cy=\"").Append(Number(radial.Center.Y)).Append("\" r=\"")
+                    .Append(Number(radial.Radius)).Append("\">\n");
+                break;
+            default: throw new ArgumentOutOfRangeException(nameof(gradient));
+        }
+        output.Append("<stop offset=\"0\" stop-color=\"").Append(gradient.StartColor.ToHexString())
+            .Append("\"/><stop offset=\"1\" stop-color=\"").Append(gradient.EndColor.ToHexString())
+            .Append("\"/>\n</").Append(tag).Append(">\n");
+    }
 
     private string Encode(MultiPath path)
     {

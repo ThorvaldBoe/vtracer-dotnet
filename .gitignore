@@ -1,3 +1,8 @@
 **/bin/
 **/obj/
 .local-nuget-feed/
+
+audit/.build/
+audit/**/bin/
+audit/**/obj/
+audit/**/__pycache__/

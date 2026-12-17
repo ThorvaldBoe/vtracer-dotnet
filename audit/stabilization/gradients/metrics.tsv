@@ -1,0 +1,5 @@
+fixture	implementation	shapes	mae	alpha_mae	bytes
+gradient	default	1	63.7528	0.0000	283
+gradient	gradient-fit	16	1.6556	0.0000	4154
+radial	default	1	32.7517	0.0000	283
+radial	gradient-fit	1	0.3221	0.0000	430

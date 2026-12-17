@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generator: visioncortex VTracer 1.0.0 -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="160" height="120">
+<path d="M0,0L160,0l0,120L0,120Z" fill="#F7F4EA"/>
+<path d="M71,17l4,2l7,7l7,8l10,6l6,9l3,6l10,10l7,8l15,16l5,6l0,2L15,97l1-4L42,57L52,43L65,25Z" fill="#F6F3E9"/>
+<path d="M75,36l10,0l5,3l8,8l6,8l0,12l-3,6l-5,6l-6,4l-3,1L75,84l-6-2l-8-6l-4-6l-1-5l0-10l2-6l4-6l8-6Z" fill="#F6F3E9"/>
+<path d="M71,17l4,2l7,7l7,8l10,6l6,9l3,6l10,10l7,8l15,16l5,6l0,2L15,97l1-4L42,57L52,43L65,25Zm1,3L60,36L48,53L22,89l-3,4l0,2l122,0l-6-7l-7-8L113,64l-5-6l-1,0l-2,11l-5,8l-7,6l-7,3L74,86L64,81l-5-5L54,66l0-12l5-10l8-7l7-3l10-1l-6-7l-5-6Zm3,16l-6,2l-8,6l-4,6l-1,5l0,10l2,7l6,7l6,4l5,1l12,0l6-3l6-5l4-6l1-3l0-12L95,44l-7-7l-3-1Z" fill="#222C3F"/>
+<path d="M70,20l1,2L59,39L46,57L36,71L23,89l-4,6l-4,1l2-4L29,75L42,57L52,43L65,25Z" fill="#2E3849"/>
+<path d="M74,33l5,0l3,3L70,38l-9,7l-3,5l-1,5l0,10l2,7l5,6l6,4l13,2l3,3L74,87L64,82l-5-5l-5-8l-1-3l0-12l5-10l7-7Z" fill="#30394A"/>
+<path d="M56,50l1,0L56,62l-3-3l1-8Z" fill="#444C5A"/>
+<path d="M74,33l5,0l3,3L70,37l1-3Z" fill="#444C5A"/>
+<path d="M90,82l2,0l-1,3l-2,1l-7,0l1-2Z" fill="#212C3E"/>
+</svg>

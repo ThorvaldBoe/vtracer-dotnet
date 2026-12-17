@@ -1,0 +1,5 @@
+landscape-default-water clusters=20.65ms copies=2.38ms splines=67.07ms
+gradient-default-water clusters=5.12ms copies=0.93ms splines=12.22ms
+radial-default-water clusters=4.43ms copies=0.61ms splines=17.56ms
+forest-default-water clusters=11.80ms copies=1.90ms splines=49.10ms
+luciano-default-water clusters=11.93ms copies=1.79ms splines=43.94ms
