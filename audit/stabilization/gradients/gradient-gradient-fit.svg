@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generator: visioncortex VTracer 1.0.0 -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="160" height="120">
+<defs>
+<linearGradient id="gradient0" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0007FF"/><stop offset="1" stop-color="#FF0700"/>
+</linearGradient>
+<linearGradient id="gradient1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0017FF"/><stop offset="1" stop-color="#FF1700"/>
+</linearGradient>
+<linearGradient id="gradient2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0027FF"/><stop offset="1" stop-color="#FF2700"/>
+</linearGradient>
+<linearGradient id="gradient3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0037FF"/><stop offset="1" stop-color="#FF3700"/>
+</linearGradient>
+<linearGradient id="gradient4" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0047FF"/><stop offset="1" stop-color="#FF4700"/>
+</linearGradient>
+<linearGradient id="gradient5" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0057FF"/><stop offset="1" stop-color="#FF5700"/>
+</linearGradient>
+<linearGradient id="gradient6" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0067FF"/><stop offset="1" stop-color="#FF6700"/>
+</linearGradient>
+<linearGradient id="gradient7" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0077FF"/><stop offset="1" stop-color="#FF7600"/>
+</linearGradient>
+<linearGradient id="gradient8" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0086FF"/><stop offset="1" stop-color="#FF8600"/>
+</linearGradient>
+<linearGradient id="gradient9" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#0096FF"/><stop offset="1" stop-color="#FF9600"/>
+</linearGradient>
+<linearGradient id="gradient10" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#00A6FF"/><stop offset="1" stop-color="#FFA600"/>
+</linearGradient>
+<linearGradient id="gradient11" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#00B6FF"/><stop offset="1" stop-color="#FFB600"/>
+</linearGradient>
+<linearGradient id="gradient12" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#00C6FF"/><stop offset="1" stop-color="#FFC600"/>
+</linearGradient>
+<linearGradient id="gradient13" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#00D6FF"/><stop offset="1" stop-color="#FFD600"/>
+</linearGradient>
+<linearGradient id="gradient14" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#00E6FF"/><stop offset="1" stop-color="#FFE600"/>
+</linearGradient>
+<linearGradient id="gradient15" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+<stop offset="0" stop-color="#00F6FF"/><stop offset="1" stop-color="#FFF600"/>
+</linearGradient>
+</defs>
+<path d="M0,0L160,0l0,7L0,7Z" fill="url(#gradient0)"/>
+<path d="M0,7L160,7l0,8L0,15Z" fill="url(#gradient1)"/>
+<path d="M0,15l160,0l0,7L0,22Z" fill="url(#gradient2)"/>
+<path d="M0,22l160,0l0,8L0,30Z" fill="url(#gradient3)"/>
+<path d="M0,30l160,0l0,7L0,37Z" fill="url(#gradient4)"/>
+<path d="M0,37l160,0l0,8L0,45Z" fill="url(#gradient5)"/>
+<path d="M0,45l160,0l0,7L0,52Z" fill="url(#gradient6)"/>
+<path d="M0,52l160,0l0,8L0,60Z" fill="url(#gradient7)"/>
+<path d="M0,60l160,0l0,7L0,67Z" fill="url(#gradient8)"/>
+<path d="M0,67l160,0l0,8L0,75Z" fill="url(#gradient9)"/>
+<path d="M0,75l160,0l0,7L0,82Z" fill="url(#gradient10)"/>
+<path d="M0,82l160,0l0,8L0,90Z" fill="url(#gradient11)"/>
+<path d="M0,90l160,0l0,7L0,97Z" fill="url(#gradient12)"/>
+<path d="M0,97l160,0l0,8L0,105Z" fill="url(#gradient13)"/>
+<path d="M0,105l160,0l0,7L0,112Z" fill="url(#gradient14)"/>
+<path d="M0,112l160,0l0,8L0,120Z" fill="url(#gradient15)"/>
+</svg>

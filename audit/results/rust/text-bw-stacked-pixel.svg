@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generator: visioncortex VTracer 1.0.0 -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="160" height="120">
+<path d="M9,12l3,0l0,12L9,24Z" fill="#000000"/>
+<path d="M21,12l3,0l0,12l-3,0Z" fill="#000000"/>
+<path d="M27,12l15,0l0,3L30,15l0,6l9,0l0,3l-9,0l0,6l12,0l0,3L27,33Z" fill="#000000"/>
+<path d="M48,12l12,0l0,3L48,15Z" fill="#000000"/>
+<path d="M63,12l15,0l0,3l-6,0l0,18l-3,0l0-18l-6,0Z" fill="#000000"/>
+<path d="M84,12l9,0l0,3l-9,0Z" fill="#000000"/>
+<path d="M99,12l12,0l0,3l-9,0l0,6l9,0l0,3l-3,0l0,3l-3,0l0-3l-3,0l0,9l-3,0Z" fill="#000000"/>
+<path d="M45,15l3,0l0,15l-3,0Z" fill="#000000"/>
+<path d="M81,15l3,0l0,15l-3,0Z" fill="#000000"/>
+<path d="M93,15l3,0l0,15l-3,0Z" fill="#000000"/>
+<path d="M111,15l3,0l0,6l-3,0Z" fill="#000000"/>
+<path d="M12,24l3,0l0,6l-3,0Z" fill="#000000"/>
+<path d="M18,24l3,0l0,6l-3,0Z" fill="#000000"/>
+<path d="M48,30l12,0l0,3L48,33Z" fill="#000000"/>
+<path d="M84,30l9,0l0,3l-9,0Z" fill="#000000"/>
+</svg>

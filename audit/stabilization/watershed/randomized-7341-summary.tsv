@@ -1,0 +1,11 @@
+id	implementation	count	median_ms	mad_ms	median_allocated_bytes
+landscape-default-water	dotnet	35	9.3954	0.6852	7643176
+landscape-default-water	rust	35	7.3157	0.2633	NA
+gradient-default-water	dotnet	35	8.8161	0.2948	7267952
+gradient-default-water	rust	35	7.1004	0.1585	NA
+radial-default-water	dotnet	35	14.9068	1.0103	9689296
+radial-default-water	rust	35	9.8101	0.3221	NA
+forest-default-water	dotnet	35	39.1244	6.7411	22938240
+forest-default-water	rust	35	24.5921	1.2968	NA
+luciano-default-water	dotnet	35	35.2969	3.9724	21013648
+luciano-default-water	rust	35	21.6384	0.553	NA

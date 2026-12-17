@@ -1,0 +1,7 @@
+id	rep	decode_ms	build_ms	trace_ms	write_ms	segment_ms	finish_ms	status
+manuscript-512-color-stacked-spline-fine	0	0.5065	0.0013	939.4649	312.9093	777.4196	170.7301	ok
+manuscript-512-color-stacked-spline-fine	1	0.5065	0.0013	1149.0649	322.1091	785.6878	159.5698	ok
+manuscript-512-color-stacked-spline-fine	2	0.5065	0.0013	929.0953	300.5964	759.8071	155.7565	ok
+voynich-512-color-stacked-spline-fine	0	0.7073	0.0033	863.7948	374.6588	705.9928	184.8529	ok
+voynich-512-color-stacked-spline-fine	1	0.7073	0.0033	866.0912	374.8701	749.4146	192.5794	ok
+voynich-512-color-stacked-spline-fine	2	0.7073	0.0033	1070.0813	331.0664	673.2809	179.7773	ok

@@ -345,7 +345,7 @@ public static class MosaicComposer
         var points = segment.Points.Select(static point => new PointF64(point.X, point.Y)).ToArray();
         FittedGeometry fitted;
         if (mode == FitMode.Pixel || points.Length <= (closed ? 4 : 2)) fitted = new FittedGeometry.Polyline(points);
-        else if (mode == FitMode.Polygon) fitted = new FittedGeometry.Polyline(CompressCollinear(points, closed));
+        else if (mode == FitMode.Polygon) fitted = new FittedGeometry.Polyline(SimplifyBoundary(points, closed));
         else if (mode == FitMode.Spline && closed)
         {
             var simplified = PathSimplify.LimitPenalties(new PathI32(segment.Points));
@@ -415,6 +415,96 @@ public static class MosaicComposer
             }
         }
         return curves.Count > 0 ? new FittedGeometry.Beziers(curves.ToArray()) : new FittedGeometry.Polyline(points.ToArray());
+    }
+
+    // Simplify each shared boundary once so adjoining regions use identical edges.
+    private static PointF64[] SimplifyBoundary(PointF64[] points, bool closed)
+    {
+        var line = CompressCollinear(points, closed);
+        if (line.Length <= (closed ? 5 : 2)) return line;
+        int last = line.Length - 1;
+        var keep = new bool[line.Length];
+        keep[0] = keep[last] = true;
+        var ranges = new Stack<(int Start, int End)>();
+        if (closed)
+        {
+            int split = 1;
+            double farthest = -1;
+            for (int i = 1; i < last; i++)
+            {
+                double dx = line[i].X - line[0].X, dy = line[i].Y - line[0].Y;
+                double distance = dx * dx + dy * dy;
+                if (distance > farthest) { farthest = distance; split = i; }
+            }
+            keep[split] = true;
+            ranges.Push((0, split)); ranges.Push((split, last));
+        }
+        else ranges.Push((0, last));
+        const double toleranceSquared = 0.51;
+        while (ranges.TryPop(out var range))
+        {
+            var a = line[range.Start]; var b = line[range.End];
+            double dx = b.X - a.X, dy = b.Y - a.Y, length = dx * dx + dy * dy;
+            double maximum = -1;
+            int index = -1;
+            for (int i = range.Start + 1; i < range.End; i++)
+            {
+                double t = length == 0 ? 0 : Math.Clamp(((line[i].X - a.X) * dx + (line[i].Y - a.Y) * dy) / length, 0, 1);
+                double x = line[i].X - a.X - t * dx, y = line[i].Y - a.Y - t * dy;
+                double distance = x * x + y * y;
+                if (distance > maximum) { maximum = distance; index = i; }
+            }
+            if (index < 0) continue;
+            if (maximum <= toleranceSquared && PreservesPixelCenters(line, range.Start, range.End)) continue;
+            keep[index] = true;
+            ranges.Push((range.Start, index)); ranges.Push((index, range.End));
+        }
+        var result = line.Where((_, i) => keep[i]).ToArray();
+        if (closed && result.Length < 4) return line;
+        return result;
+    }
+
+    // A shortcut must leave every original pixel center on its original side.
+    // Scan the closed area between the lattice boundary and the shortcut.
+    private static bool PreservesPixelCenters(PointF64[] line, int start, int end)
+    {
+        double minY = double.PositiveInfinity, maxY = double.NegativeInfinity;
+        for (int i = start; i <= end; i++)
+        {
+            minY = Math.Min(minY, line[i].Y); maxY = Math.Max(maxY, line[i].Y);
+        }
+        int first = (int)Math.Floor(minY), rows = (int)Math.Ceiling(maxY) - first;
+        if (rows <= 0) return true;
+        if (rows > 4096) return false;
+        var crossings = new List<double>?[rows];
+        void AddEdge(PointF64 a, PointF64 b)
+        {
+            if (a.Y == b.Y) return;
+            int from = Math.Max(first, (int)Math.Floor(Math.Min(a.Y, b.Y)));
+            int to = Math.Min(first + rows, (int)Math.Ceiling(Math.Max(a.Y, b.Y)));
+            for (int y = from; y < to; y++)
+            {
+                double cy = y + 0.5;
+                if (cy < Math.Min(a.Y, b.Y) || cy >= Math.Max(a.Y, b.Y)) continue;
+                double x = a.X + (cy - a.Y) * (b.X - a.X) / (b.Y - a.Y);
+                (crossings[y - first] ??= []).Add(x);
+            }
+        }
+        for (int i = start; i < end; i++) AddEdge(line[i], line[i + 1]);
+        AddEdge(line[end], line[start]);
+        foreach (var row in crossings)
+        {
+            if (row is null) continue;
+            row.Sort();
+            for (int i = 0; i + 1 < row.Count; i += 2)
+            {
+                double left = row[i], right = row[i + 1];
+                if (right - left < 1e-9) continue;
+                double center = Math.Ceiling(left - 0.5 - 1e-9) + 0.5;
+                if (center <= right + 1e-9) return false;
+            }
+        }
+        return true;
     }
 
     private static PointF64[] CompressCollinear(PointF64[] points, bool closed)

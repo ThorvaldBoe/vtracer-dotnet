@@ -1,0 +1,17 @@
+<?xml version="1.0" standalone="no"?>
+
+<svg version="1.0" xmlns="http://www.w3.org/2000/svg"
+ width="160" height="120" viewBox="0 0 160.000000 120.000000"
+ preserveAspectRatio="xMidYMid meet">
+<metadata>
+Created by potrace 1.16, written by Peter Selinger 2001-2019
+</metadata>
+<g transform="translate(0.000000,120.000000) scale(0.100000,-0.100000)"
+fill="#000000" stroke="none">
+<path d="M673 1126 c-238 -58 -413 -281 -413 -526 0 -295 245 -540 540 -540
+295 0 540 245 540 540 0 346 -332 607 -667 526z m253 -264 c62 -32 97 -65 129
+-124 27 -47 30 -63 30 -138 0 -75 -3 -91 -30 -138 -32 -59 -66 -91 -129 -125
+-59 -31 -193 -31 -252 0 -98 52 -153 133 -161 237 -11 139 62 253 194 302 54
+20 167 13 219 -14z"/>
+</g>
+</svg>

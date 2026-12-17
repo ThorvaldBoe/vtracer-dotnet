@@ -6,6 +6,20 @@ namespace VTracer.Tests;
 public sealed class MosaicTests
 {
     [Fact]
+    public void PolygonShortcutsPreservePixelCentersAcrossJunctionsAndHoles()
+    {
+        var random = new Random(713);
+        Color[] colors = [Color.Red, Color.White, new Color(0, 0, 255)];
+        for (int iteration = 0; iteration < 20; iteration++)
+        {
+            var labels = Enumerable.Range(0, 64).Select(_ => random.Next(colors.Length)).ToArray();
+            var segmentation = FromLabels(8, 8, labels, colors);
+            var document = MosaicComposer.Compose(segmentation, FitMode.Polygon, default, -1);
+            AssertPixelRasterMatches(document, LabelMap.FromSegmentation(segmentation));
+        }
+    }
+
+    [Fact]
     public void FlatteningUsesTheTopmostPaintAtEachPixel()
     {
         var segmentation = new Segmentation(2, 1);

@@ -1,0 +1,425 @@
+id	impl	visual_basis	fidelity	edges	colors	artifacts	editability_proxy	simplicity_proxy	note
+mark-color-stacked-pixel	dotnet	inferred	5	4	5	4	3	3	Ring and diamond remain recognizable; slight rounding at tips. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+mark-color-stacked-pixel	rust	inferred	5	4	5	4	3	3	Ring and diamond remain recognizable; slight rounding at tips. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+mark-color-stacked-polygon	dotnet	inferred	5	4	5	4	5	4	Ring and diamond remain recognizable; slight rounding at tips. Provisional rating inherited from stacked spline; inspect this mode separately.
+mark-color-stacked-polygon	rust	inferred	5	4	5	4	5	4	Ring and diamond remain recognizable; slight rounding at tips. Provisional rating inherited from stacked spline; inspect this mode separately.
+mark-color-stacked-spline	dotnet	sheet	5	4	5	4	5	4	Ring and diamond remain recognizable; slight rounding at tips.
+mark-color-stacked-spline	rust	sheet	5	4	5	4	5	4	Ring and diamond remain recognizable; slight rounding at tips.
+mark-color-cutout-pixel	dotnet	inferred	5	4	5	4	3	2	Ring and diamond remain recognizable; slight rounding at tips. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+mark-color-cutout-pixel	rust	inferred	5	4	5	4	3	2	Ring and diamond remain recognizable; slight rounding at tips. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+mark-color-cutout-polygon	dotnet	sheet	5	4	5	4	3	2	Ring and diamond remain recognizable; slight rounding at tips. Cutout polygon inspected on the comparison sheets.
+mark-color-cutout-polygon	rust	sheet	5	4	5	4	4	3	Ring and diamond remain recognizable; slight rounding at tips. Cutout polygon inspected on the comparison sheets.
+mark-color-cutout-spline	dotnet	inferred	5	4	5	4	4	3	Ring and diamond remain recognizable; slight rounding at tips. Provisional rating inherited from stacked spline; inspect this mode separately.
+mark-color-cutout-spline	rust	inferred	5	4	5	4	4	3	Ring and diamond remain recognizable; slight rounding at tips. Provisional rating inherited from stacked spline; inspect this mode separately.
+mark-bw-stacked-pixel	dotnet	inferred	4	4	5	4	4	3	Threshold intentionally discards the lighter diamond. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+mark-bw-stacked-pixel	rust	inferred	4	4	5	4	4	3	Threshold intentionally discards the lighter diamond. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+mark-bw-stacked-polygon	dotnet	inferred	4	4	5	4	5	4	Threshold intentionally discards the lighter diamond. Provisional rating inherited from stacked spline; inspect this mode separately.
+mark-bw-stacked-polygon	rust	inferred	4	4	5	4	5	4	Threshold intentionally discards the lighter diamond. Provisional rating inherited from stacked spline; inspect this mode separately.
+mark-bw-stacked-spline	dotnet	sheet	4	4	5	4	5	5	Threshold intentionally discards the lighter diamond.
+mark-bw-stacked-spline	rust	sheet	4	4	5	4	5	5	Threshold intentionally discards the lighter diamond.
+mark-bw-cutout-pixel	dotnet	inferred	4	4	5	4	4	3	Threshold intentionally discards the lighter diamond. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+mark-bw-cutout-pixel	rust	inferred	4	4	5	4	4	3	Threshold intentionally discards the lighter diamond. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+mark-bw-cutout-polygon	dotnet	sheet	4	4	5	4	4	3	Threshold intentionally discards the lighter diamond. Cutout polygon inspected on the comparison sheets.
+mark-bw-cutout-polygon	rust	sheet	4	4	5	4	5	4	Threshold intentionally discards the lighter diamond. Cutout polygon inspected on the comparison sheets.
+mark-bw-cutout-spline	dotnet	inferred	4	4	5	4	5	4	Threshold intentionally discards the lighter diamond. Provisional rating inherited from stacked spline; inspect this mode separately.
+mark-bw-cutout-spline	rust	inferred	4	4	5	4	5	4	Threshold intentionally discards the lighter diamond. Provisional rating inherited from stacked spline; inspect this mode separately.
+icons-color-stacked-pixel	dotnet	inferred	5	4	5	4	4	3	Three symbols retain their fills; diamond tips soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+icons-color-stacked-pixel	rust	inferred	5	4	5	4	4	3	Three symbols retain their fills; diamond tips soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+icons-color-stacked-polygon	dotnet	inferred	5	4	5	4	5	4	Three symbols retain their fills; diamond tips soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+icons-color-stacked-polygon	rust	inferred	5	4	5	4	5	4	Three symbols retain their fills; diamond tips soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+icons-color-stacked-spline	dotnet	sheet	5	4	5	4	5	4	Three symbols retain their fills; diamond tips soften.
+icons-color-stacked-spline	rust	sheet	5	4	5	4	5	4	Three symbols retain their fills; diamond tips soften.
+icons-color-cutout-pixel	dotnet	inferred	5	4	5	4	3	2	Three symbols retain their fills; diamond tips soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+icons-color-cutout-pixel	rust	inferred	5	4	5	4	3	2	Three symbols retain their fills; diamond tips soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+icons-color-cutout-polygon	dotnet	sheet	5	4	5	4	3	2	Three symbols retain their fills; diamond tips soften. Cutout polygon inspected on the comparison sheets.
+icons-color-cutout-polygon	rust	sheet	5	4	5	4	4	3	Three symbols retain their fills; diamond tips soften. Cutout polygon inspected on the comparison sheets.
+icons-color-cutout-spline	dotnet	inferred	5	4	5	4	4	3	Three symbols retain their fills; diamond tips soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+icons-color-cutout-spline	rust	inferred	5	4	5	4	4	3	Three symbols retain their fills; diamond tips soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+text-color-stacked-pixel	dotnet	inferred	4	4	5	4	4	4	Block lettering readable; small corners soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+text-color-stacked-pixel	rust	inferred	4	4	5	4	4	4	Block lettering readable; small corners soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+text-color-stacked-polygon	dotnet	inferred	4	4	5	4	4	4	Block lettering readable; small corners soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+text-color-stacked-polygon	rust	inferred	4	4	5	4	4	4	Block lettering readable; small corners soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+text-color-stacked-spline	dotnet	sheet	4	4	5	4	4	4	Block lettering readable; small corners soften.
+text-color-stacked-spline	rust	sheet	4	4	5	4	4	4	Block lettering readable; small corners soften.
+text-color-cutout-pixel	dotnet	inferred	4	4	5	4	4	3	Block lettering readable; small corners soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+text-color-cutout-pixel	rust	inferred	4	4	5	4	4	3	Block lettering readable; small corners soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+text-color-cutout-polygon	dotnet	sheet	4	4	5	4	4	3	Block lettering readable; small corners soften. Cutout polygon inspected on the comparison sheets.
+text-color-cutout-polygon	rust	sheet	4	4	5	4	4	3	Block lettering readable; small corners soften. Cutout polygon inspected on the comparison sheets.
+text-color-cutout-spline	dotnet	inferred	4	4	5	4	4	3	Block lettering readable; small corners soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+text-color-cutout-spline	rust	inferred	4	4	5	4	4	3	Block lettering readable; small corners soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+text-bw-stacked-pixel	dotnet	inferred	5	4	5	4	4	4	Letters remain readable after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+text-bw-stacked-pixel	rust	inferred	5	4	5	4	4	4	Letters remain readable after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+text-bw-stacked-polygon	dotnet	inferred	5	4	5	4	4	4	Letters remain readable after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately.
+text-bw-stacked-polygon	rust	inferred	5	4	5	4	4	4	Letters remain readable after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately.
+text-bw-stacked-spline	dotnet	sheet	5	4	5	4	4	4	Letters remain readable after thresholding.
+text-bw-stacked-spline	rust	sheet	5	4	5	4	4	4	Letters remain readable after thresholding.
+text-bw-cutout-pixel	dotnet	inferred	5	4	5	4	4	4	Letters remain readable after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+text-bw-cutout-pixel	rust	inferred	5	4	5	4	4	4	Letters remain readable after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+text-bw-cutout-polygon	dotnet	sheet	5	4	5	4	4	4	Letters remain readable after thresholding. Cutout polygon inspected on the comparison sheets.
+text-bw-cutout-polygon	rust	sheet	5	4	5	4	4	4	Letters remain readable after thresholding. Cutout polygon inspected on the comparison sheets.
+text-bw-cutout-spline	dotnet	inferred	5	4	5	4	4	4	Letters remain readable after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately.
+text-bw-cutout-spline	rust	inferred	5	4	5	4	4	4	Letters remain readable after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-color-stacked-pixel	dotnet	inferred	3	3	4	2	1	1	Lettering survives; mottled background becomes many patches. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+scan-color-stacked-pixel	rust	inferred	3	3	4	2	1	1	Lettering survives; mottled background becomes many patches. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+scan-color-stacked-polygon	dotnet	inferred	3	3	4	2	2	1	Lettering survives; mottled background becomes many patches. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-color-stacked-polygon	rust	inferred	3	3	4	2	2	1	Lettering survives; mottled background becomes many patches. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-color-stacked-spline	dotnet	sheet	3	3	4	2	2	1	Lettering survives; mottled background becomes many patches.
+scan-color-stacked-spline	rust	sheet	3	3	4	2	2	1	Lettering survives; mottled background becomes many patches.
+scan-color-cutout-pixel	dotnet	inferred	3	3	4	2	1	1	Lettering survives; mottled background becomes many patches. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+scan-color-cutout-pixel	rust	inferred	3	3	4	2	1	1	Lettering survives; mottled background becomes many patches. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+scan-color-cutout-polygon	dotnet	sheet	3	3	4	2	1	1	Lettering survives; mottled background becomes many patches. .NET retains more coverage in this case.
+scan-color-cutout-polygon	rust	sheet	2	3	4	1	2	1	Lettering survives; mottled background becomes many patches. Transparent gaps or light seams are visible in Rust.
+scan-color-cutout-spline	dotnet	inferred	3	3	4	2	2	1	Lettering survives; mottled background becomes many patches. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-color-cutout-spline	rust	inferred	3	3	4	2	2	1	Lettering survives; mottled background becomes many patches. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-bw-stacked-pixel	dotnet	inferred	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+scan-bw-stacked-pixel	rust	inferred	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+scan-bw-stacked-polygon	dotnet	inferred	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-bw-stacked-polygon	rust	inferred	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-bw-stacked-spline	dotnet	sheet	4	4	5	4	4	4	Fixed threshold removes much of the background noise.
+scan-bw-stacked-spline	rust	sheet	4	4	5	4	4	4	Fixed threshold removes much of the background noise.
+scan-bw-cutout-pixel	dotnet	inferred	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+scan-bw-cutout-pixel	rust	inferred	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+scan-bw-cutout-polygon	dotnet	sheet	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Cutout polygon inspected on the comparison sheets.
+scan-bw-cutout-polygon	rust	sheet	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Cutout polygon inspected on the comparison sheets.
+scan-bw-cutout-spline	dotnet	inferred	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-bw-cutout-spline	rust	inferred	4	4	5	4	4	4	Fixed threshold removes much of the background noise. Provisional rating inherited from stacked spline; inspect this mode separately.
+scan-adaptive	dotnet	sheet	5	4	5	4	4	4	Adaptive threshold retains the lettering.
+scan-adaptive	rust	sheet	5	4	5	4	4	4	Adaptive threshold retains the lettering.
+line-art-color-stacked-pixel	dotnet	inferred	4	3	5	3	3	2	Triangle and circle survive; thin strokes vary in width. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+line-art-color-stacked-pixel	rust	inferred	4	3	5	3	3	2	Triangle and circle survive; thin strokes vary in width. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+line-art-color-stacked-polygon	dotnet	inferred	4	3	5	3	4	3	Triangle and circle survive; thin strokes vary in width. Provisional rating inherited from stacked spline; inspect this mode separately.
+line-art-color-stacked-polygon	rust	inferred	4	3	5	3	4	3	Triangle and circle survive; thin strokes vary in width. Provisional rating inherited from stacked spline; inspect this mode separately.
+line-art-color-stacked-spline	dotnet	sheet	4	3	5	3	4	3	Triangle and circle survive; thin strokes vary in width.
+line-art-color-stacked-spline	rust	sheet	4	3	5	3	4	3	Triangle and circle survive; thin strokes vary in width.
+line-art-color-cutout-pixel	dotnet	inferred	4	3	5	3	3	2	Triangle and circle survive; thin strokes vary in width. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+line-art-color-cutout-pixel	rust	inferred	4	3	5	3	3	2	Triangle and circle survive; thin strokes vary in width. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+line-art-color-cutout-polygon	dotnet	sheet	4	3	5	3	3	2	Triangle and circle survive; thin strokes vary in width. Cutout polygon inspected on the comparison sheets.
+line-art-color-cutout-polygon	rust	sheet	4	3	5	3	4	3	Triangle and circle survive; thin strokes vary in width. Cutout polygon inspected on the comparison sheets.
+line-art-color-cutout-spline	dotnet	inferred	4	3	5	3	4	3	Triangle and circle survive; thin strokes vary in width. Provisional rating inherited from stacked spline; inspect this mode separately.
+line-art-color-cutout-spline	rust	inferred	4	3	5	3	4	3	Triangle and circle survive; thin strokes vary in width. Provisional rating inherited from stacked spline; inspect this mode separately.
+line-art-bw-stacked-pixel	dotnet	inferred	4	3	5	3	3	2	Thin strokes vary in width around the intersection. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+line-art-bw-stacked-pixel	rust	inferred	4	3	5	3	3	2	Thin strokes vary in width around the intersection. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+line-art-bw-stacked-polygon	dotnet	inferred	4	3	5	3	5	4	Thin strokes vary in width around the intersection. Provisional rating inherited from stacked spline; inspect this mode separately.
+line-art-bw-stacked-polygon	rust	inferred	4	3	5	3	5	4	Thin strokes vary in width around the intersection. Provisional rating inherited from stacked spline; inspect this mode separately.
+line-art-bw-stacked-spline	dotnet	sheet	4	3	5	3	5	4	Thin strokes vary in width around the intersection.
+line-art-bw-stacked-spline	rust	sheet	4	3	5	3	5	4	Thin strokes vary in width around the intersection.
+line-art-bw-cutout-pixel	dotnet	inferred	4	3	5	3	3	2	Thin strokes vary in width around the intersection. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+line-art-bw-cutout-pixel	rust	inferred	4	3	5	3	3	2	Thin strokes vary in width around the intersection. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+line-art-bw-cutout-polygon	dotnet	sheet	4	3	5	3	3	2	Thin strokes vary in width around the intersection. Cutout polygon inspected on the comparison sheets.
+line-art-bw-cutout-polygon	rust	sheet	4	3	5	3	4	4	Thin strokes vary in width around the intersection. Cutout polygon inspected on the comparison sheets.
+line-art-bw-cutout-spline	dotnet	inferred	4	3	5	3	4	4	Thin strokes vary in width around the intersection. Provisional rating inherited from stacked spline; inspect this mode separately.
+line-art-bw-cutout-spline	rust	inferred	4	3	5	3	4	4	Thin strokes vary in width around the intersection. Provisional rating inherited from stacked spline; inspect this mode separately.
+landscape-color-stacked-pixel	dotnet	inferred	5	4	5	4	3	3	Flat hills and sun retain color; curved borders soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+landscape-color-stacked-pixel	rust	inferred	5	4	5	4	3	3	Flat hills and sun retain color; curved borders soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+landscape-color-stacked-polygon	dotnet	inferred	5	4	5	4	5	4	Flat hills and sun retain color; curved borders soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+landscape-color-stacked-polygon	rust	inferred	5	4	5	4	5	4	Flat hills and sun retain color; curved borders soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+landscape-color-stacked-spline	dotnet	sheet	5	4	5	4	5	4	Flat hills and sun retain color; curved borders soften.
+landscape-color-stacked-spline	rust	sheet	5	4	5	4	5	4	Flat hills and sun retain color; curved borders soften.
+landscape-color-cutout-pixel	dotnet	inferred	5	4	5	4	3	2	Flat hills and sun retain color; curved borders soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+landscape-color-cutout-pixel	rust	inferred	5	4	5	4	3	2	Flat hills and sun retain color; curved borders soften. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+landscape-color-cutout-polygon	dotnet	sheet	5	4	5	4	3	2	Flat hills and sun retain color; curved borders soften. Cutout polygon inspected on the comparison sheets.
+landscape-color-cutout-polygon	rust	sheet	5	4	5	4	4	3	Flat hills and sun retain color; curved borders soften. Cutout polygon inspected on the comparison sheets.
+landscape-color-cutout-spline	dotnet	inferred	5	4	5	4	4	4	Flat hills and sun retain color; curved borders soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+landscape-color-cutout-spline	rust	inferred	5	4	5	4	4	4	Flat hills and sun retain color; curved borders soften. Provisional rating inherited from stacked spline; inspect this mode separately.
+landscape-photo-color	dotnet	sheet	5	4	5	4	5	4	Flat colors remain clear.
+landscape-photo-color	rust	sheet	5	4	5	4	5	4	Flat colors remain clear.
+landscape-quant8-color	dotnet	sheet	5	4	5	4	5	4	Flat colors remain clear.
+landscape-quant8-color	rust	sheet	5	4	5	4	5	4	Flat colors remain clear.
+landscape-default-water	dotnet	sheet	5	4	5	4	4	3	Hills and sun retain their structure.
+landscape-default-water	rust	sheet	5	4	5	4	4	3	Hills and sun retain their structure.
+gradient-color-stacked-pixel	dotnet	inferred	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+gradient-color-stacked-pixel	rust	inferred	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+gradient-color-stacked-polygon	dotnet	inferred	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Provisional rating inherited from stacked spline; inspect this mode separately.
+gradient-color-stacked-polygon	rust	inferred	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Provisional rating inherited from stacked spline; inspect this mode separately.
+gradient-color-stacked-spline	dotnet	sheet	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults.
+gradient-color-stacked-spline	rust	sheet	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults.
+gradient-color-cutout-pixel	dotnet	inferred	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+gradient-color-cutout-pixel	rust	inferred	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+gradient-color-cutout-polygon	dotnet	sheet	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Cutout polygon inspected on the comparison sheets.
+gradient-color-cutout-polygon	rust	sheet	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Cutout polygon inspected on the comparison sheets.
+gradient-color-cutout-spline	dotnet	inferred	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Provisional rating inherited from stacked spline; inspect this mode separately.
+gradient-color-cutout-spline	rust	inferred	1	1	2	2	5	5	Smooth ramp collapses to one gray fill with defaults. Provisional rating inherited from stacked spline; inspect this mode separately.
+gradient-photo-color	dotnet	sheet	3	2	4	2	3	3	Photo preset produces visible bands and patches.
+gradient-photo-color	rust	sheet	3	2	4	2	3	3	Photo preset produces visible bands and patches.
+gradient-quant8-color	dotnet	sheet	1	1	2	2	5	5	Palette fitting leaves a single gray region.
+gradient-quant8-color	rust	sheet	1	1	2	2	5	5	Palette fitting leaves a single gray region.
+gradient-default-water	dotnet	sheet	2	2	3	2	4	4	Horizontal bands lose the horizontal color variation.
+gradient-default-water	rust	sheet	2	2	3	2	4	4	Horizontal bands lose the horizontal color variation.
+gradient-fine-color	dotnet	sheet	4	3	4	3	2	1	Fine settings preserve the ramp with visible bands.
+gradient-fine-color	rust	sheet	4	3	4	3	2	1	Fine settings preserve the ramp with visible bands.
+radial-color-stacked-pixel	dotnet	inferred	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+radial-color-stacked-pixel	rust	inferred	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+radial-color-stacked-polygon	dotnet	inferred	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Provisional rating inherited from stacked spline; inspect this mode separately.
+radial-color-stacked-polygon	rust	inferred	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Provisional rating inherited from stacked spline; inspect this mode separately.
+radial-color-stacked-spline	dotnet	sheet	1	1	2	2	5	5	Radial variation collapses to a single muted fill.
+radial-color-stacked-spline	rust	sheet	1	1	2	2	5	5	Radial variation collapses to a single muted fill.
+radial-color-cutout-pixel	dotnet	inferred	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+radial-color-cutout-pixel	rust	inferred	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+radial-color-cutout-polygon	dotnet	sheet	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Cutout polygon inspected on the comparison sheets.
+radial-color-cutout-polygon	rust	sheet	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Cutout polygon inspected on the comparison sheets.
+radial-color-cutout-spline	dotnet	inferred	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Provisional rating inherited from stacked spline; inspect this mode separately.
+radial-color-cutout-spline	rust	inferred	1	1	2	2	5	5	Radial variation collapses to a single muted fill. Provisional rating inherited from stacked spline; inspect this mode separately.
+radial-photo-color	dotnet	sheet	3	3	4	2	4	3	Concentric bands approximate the ramp.
+radial-photo-color	rust	sheet	3	3	4	2	4	3	Concentric bands approximate the ramp.
+radial-quant8-color	dotnet	sheet	1	1	2	2	5	5	Palette fitting leaves a single muted region.
+radial-quant8-color	rust	sheet	1	1	2	2	5	5	Palette fitting leaves a single muted region.
+radial-default-water	dotnet	sheet	2	2	3	2	3	2	Large regions obscure the radial ramp.
+radial-default-water	rust	sheet	2	2	3	2	3	2	Large regions obscure the radial ramp.
+radial-fine-color	dotnet	sheet	4	4	4	3	2	2	Fine settings preserve concentric color variation.
+radial-fine-color	rust	sheet	4	4	4	3	2	2	Fine settings preserve concentric color variation.
+ring-color-stacked-pixel	dotnet	inferred	5	4	5	4	3	3	Hole remains open; slight edge rounding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+ring-color-stacked-pixel	rust	inferred	5	4	5	4	3	3	Hole remains open; slight edge rounding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+ring-color-stacked-polygon	dotnet	inferred	5	4	5	4	5	4	Hole remains open; slight edge rounding. Provisional rating inherited from stacked spline; inspect this mode separately.
+ring-color-stacked-polygon	rust	inferred	5	4	5	4	5	4	Hole remains open; slight edge rounding. Provisional rating inherited from stacked spline; inspect this mode separately.
+ring-color-stacked-spline	dotnet	sheet	5	4	5	4	5	5	Hole remains open; slight edge rounding.
+ring-color-stacked-spline	rust	sheet	5	4	5	4	5	5	Hole remains open; slight edge rounding.
+ring-color-cutout-pixel	dotnet	inferred	5	4	5	4	3	2	Hole remains open; slight edge rounding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+ring-color-cutout-pixel	rust	inferred	5	4	5	4	3	2	Hole remains open; slight edge rounding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+ring-color-cutout-polygon	dotnet	sheet	5	4	5	4	3	2	Hole remains open; slight edge rounding. Cutout polygon inspected on the comparison sheets.
+ring-color-cutout-polygon	rust	sheet	5	4	5	4	4	3	Hole remains open; slight edge rounding. Cutout polygon inspected on the comparison sheets.
+ring-color-cutout-spline	dotnet	inferred	5	4	5	4	4	3	Hole remains open; slight edge rounding. Provisional rating inherited from stacked spline; inspect this mode separately.
+ring-color-cutout-spline	rust	inferred	5	4	5	4	4	3	Hole remains open; slight edge rounding. Provisional rating inherited from stacked spline; inspect this mode separately.
+ring-bw-stacked-pixel	dotnet	inferred	5	4	5	4	3	3	Hole survives thresholding and smoothing. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+ring-bw-stacked-pixel	rust	inferred	5	4	5	4	3	3	Hole survives thresholding and smoothing. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+ring-bw-stacked-polygon	dotnet	inferred	5	4	5	4	5	4	Hole survives thresholding and smoothing. Provisional rating inherited from stacked spline; inspect this mode separately.
+ring-bw-stacked-polygon	rust	inferred	5	4	5	4	5	4	Hole survives thresholding and smoothing. Provisional rating inherited from stacked spline; inspect this mode separately.
+ring-bw-stacked-spline	dotnet	sheet	5	4	5	4	5	5	Hole survives thresholding and smoothing.
+ring-bw-stacked-spline	rust	sheet	5	4	5	4	5	5	Hole survives thresholding and smoothing.
+ring-bw-cutout-pixel	dotnet	inferred	5	4	5	4	3	3	Hole survives thresholding and smoothing. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+ring-bw-cutout-pixel	rust	inferred	5	4	5	4	3	3	Hole survives thresholding and smoothing. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+ring-bw-cutout-polygon	dotnet	sheet	5	4	5	4	3	3	Hole survives thresholding and smoothing. Cutout polygon inspected on the comparison sheets.
+ring-bw-cutout-polygon	rust	sheet	5	4	5	4	5	4	Hole survives thresholding and smoothing. Cutout polygon inspected on the comparison sheets.
+ring-bw-cutout-spline	dotnet	inferred	5	4	5	4	4	4	Hole survives thresholding and smoothing. Provisional rating inherited from stacked spline; inspect this mode separately.
+ring-bw-cutout-spline	rust	inferred	5	4	5	4	4	4	Hole survives thresholding and smoothing. Provisional rating inherited from stacked spline; inspect this mode separately.
+checker-color-stacked-pixel	dotnet	inferred	5	5	5	5	3	2	Square cells and corners remain clear. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+checker-color-stacked-pixel	rust	inferred	5	5	5	5	3	2	Square cells and corners remain clear. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+checker-color-stacked-polygon	dotnet	inferred	5	5	5	5	3	2	Square cells and corners remain clear. Provisional rating inherited from stacked spline; inspect this mode separately.
+checker-color-stacked-polygon	rust	inferred	5	5	5	5	3	2	Square cells and corners remain clear. Provisional rating inherited from stacked spline; inspect this mode separately.
+checker-color-stacked-spline	dotnet	sheet	5	5	5	5	3	2	Square cells and corners remain clear.
+checker-color-stacked-spline	rust	sheet	5	5	5	5	3	2	Square cells and corners remain clear.
+checker-color-cutout-pixel	dotnet	inferred	5	5	5	5	3	2	Square cells and corners remain clear. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+checker-color-cutout-pixel	rust	inferred	5	5	5	5	3	2	Square cells and corners remain clear. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+checker-color-cutout-polygon	dotnet	sheet	5	5	5	5	3	2	Square cells and corners remain clear. Cutout polygon inspected on the comparison sheets.
+checker-color-cutout-polygon	rust	sheet	5	5	5	5	3	2	Square cells and corners remain clear. Cutout polygon inspected on the comparison sheets.
+checker-color-cutout-spline	dotnet	inferred	5	5	5	5	3	2	Square cells and corners remain clear. Provisional rating inherited from stacked spline; inspect this mode separately.
+checker-color-cutout-spline	rust	inferred	5	5	5	5	3	2	Square cells and corners remain clear. Provisional rating inherited from stacked spline; inspect this mode separately.
+checker-bw-stacked-pixel	dotnet	inferred	5	5	5	5	3	3	Alternating cells retain their boundaries. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+checker-bw-stacked-pixel	rust	inferred	5	5	5	5	3	3	Alternating cells retain their boundaries. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+checker-bw-stacked-polygon	dotnet	inferred	5	5	5	5	3	3	Alternating cells retain their boundaries. Provisional rating inherited from stacked spline; inspect this mode separately.
+checker-bw-stacked-polygon	rust	inferred	5	5	5	5	3	3	Alternating cells retain their boundaries. Provisional rating inherited from stacked spline; inspect this mode separately.
+checker-bw-stacked-spline	dotnet	sheet	5	5	5	5	3	3	Alternating cells retain their boundaries.
+checker-bw-stacked-spline	rust	sheet	5	5	5	5	3	3	Alternating cells retain their boundaries.
+checker-bw-cutout-pixel	dotnet	inferred	5	5	5	5	3	3	Alternating cells retain their boundaries. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+checker-bw-cutout-pixel	rust	inferred	5	5	5	5	3	3	Alternating cells retain their boundaries. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+checker-bw-cutout-polygon	dotnet	sheet	5	5	5	5	3	3	Alternating cells retain their boundaries. Cutout polygon inspected on the comparison sheets.
+checker-bw-cutout-polygon	rust	sheet	5	5	5	5	3	3	Alternating cells retain their boundaries. Cutout polygon inspected on the comparison sheets.
+checker-bw-cutout-spline	dotnet	inferred	5	5	5	5	3	3	Alternating cells retain their boundaries. Provisional rating inherited from stacked spline; inspect this mode separately.
+checker-bw-cutout-spline	rust	inferred	5	5	5	5	3	3	Alternating cells retain their boundaries. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-color-stacked-pixel	dotnet	inferred	3	2	4	2	3	2	Diagonal breaks or widens around junctions. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+thin-color-stacked-pixel	rust	inferred	3	2	4	2	3	2	Diagonal breaks or widens around junctions. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+thin-color-stacked-polygon	dotnet	inferred	3	2	4	2	3	2	Diagonal breaks or widens around junctions. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-color-stacked-polygon	rust	inferred	3	2	4	2	3	2	Diagonal breaks or widens around junctions. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-color-stacked-spline	dotnet	sheet	3	2	4	2	3	2	Diagonal breaks or widens around junctions.
+thin-color-stacked-spline	rust	sheet	3	2	4	2	3	2	Diagonal breaks or widens around junctions.
+thin-color-cutout-pixel	dotnet	inferred	3	2	4	2	3	2	Diagonal breaks or widens around junctions. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+thin-color-cutout-pixel	rust	inferred	3	2	4	2	3	2	Diagonal breaks or widens around junctions. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+thin-color-cutout-polygon	dotnet	sheet	3	2	4	2	3	2	Diagonal breaks or widens around junctions. .NET retains more coverage in this case.
+thin-color-cutout-polygon	rust	sheet	2	2	4	1	3	2	Diagonal breaks or widens around junctions. Transparent gaps or light seams are visible in Rust.
+thin-color-cutout-spline	dotnet	inferred	3	2	4	2	3	2	Diagonal breaks or widens around junctions. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-color-cutout-spline	rust	inferred	3	2	4	2	3	2	Diagonal breaks or widens around junctions. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-bw-stacked-pixel	dotnet	inferred	3	2	5	2	3	2	Diagonal is interrupted where small components are filtered. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+thin-bw-stacked-pixel	rust	inferred	3	2	5	2	3	2	Diagonal is interrupted where small components are filtered. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+thin-bw-stacked-polygon	dotnet	inferred	3	2	5	2	3	3	Diagonal is interrupted where small components are filtered. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-bw-stacked-polygon	rust	inferred	3	2	5	2	3	3	Diagonal is interrupted where small components are filtered. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-bw-stacked-spline	dotnet	sheet	3	2	5	2	3	3	Diagonal is interrupted where small components are filtered.
+thin-bw-stacked-spline	rust	sheet	3	2	5	2	3	3	Diagonal is interrupted where small components are filtered.
+thin-bw-cutout-pixel	dotnet	inferred	3	2	5	2	3	2	Diagonal is interrupted where small components are filtered. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+thin-bw-cutout-pixel	rust	inferred	3	2	5	2	3	2	Diagonal is interrupted where small components are filtered. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+thin-bw-cutout-polygon	dotnet	sheet	3	2	5	2	3	2	Diagonal is interrupted where small components are filtered. Cutout polygon inspected on the comparison sheets.
+thin-bw-cutout-polygon	rust	sheet	3	2	5	2	3	2	Diagonal is interrupted where small components are filtered. Cutout polygon inspected on the comparison sheets.
+thin-bw-cutout-spline	dotnet	inferred	3	2	5	2	3	2	Diagonal is interrupted where small components are filtered. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-bw-cutout-spline	rust	inferred	3	2	5	2	3	2	Diagonal is interrupted where small components are filtered. Provisional rating inherited from stacked spline; inspect this mode separately.
+thin-keep-bw-polygon	dotnet	sheet	3	2	5	2	3	3	Disabling speckle filtering still leaves a broken diagonal.
+thin-keep-bw-polygon	rust	sheet	3	2	5	2	3	3	Disabling speckle filtering still leaves a broken diagonal.
+thin-keep-bw-spline	dotnet	sheet	3	2	5	2	3	2	Disabling speckle filtering still leaves a broken diagonal.
+thin-keep-bw-spline	rust	sheet	3	2	5	2	3	2	Disabling speckle filtering still leaves a broken diagonal.
+junction-color-stacked-pixel	dotnet	inferred	5	5	5	5	5	5	Three color junction is clean at source size. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+junction-color-stacked-pixel	rust	inferred	5	5	5	5	5	5	Three color junction is clean at source size. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+junction-color-stacked-polygon	dotnet	inferred	5	5	5	5	5	5	Three color junction is clean at source size. Provisional rating inherited from stacked spline; inspect this mode separately.
+junction-color-stacked-polygon	rust	inferred	5	5	5	5	5	5	Three color junction is clean at source size. Provisional rating inherited from stacked spline; inspect this mode separately.
+junction-color-stacked-spline	dotnet	sheet	5	5	5	5	5	5	Three color junction is clean at source size.
+junction-color-stacked-spline	rust	sheet	5	5	5	5	5	5	Three color junction is clean at source size.
+junction-color-cutout-pixel	dotnet	inferred	5	5	5	5	5	5	Three color junction is clean at source size. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+junction-color-cutout-pixel	rust	inferred	5	5	5	5	5	5	Three color junction is clean at source size. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+junction-color-cutout-polygon	dotnet	sheet	5	5	5	5	5	5	Three color junction is clean at source size. Cutout polygon inspected on the comparison sheets.
+junction-color-cutout-polygon	rust	sheet	5	5	5	5	5	5	Three color junction is clean at source size. Cutout polygon inspected on the comparison sheets.
+junction-color-cutout-spline	dotnet	inferred	5	5	5	5	5	5	Three color junction is clean at source size. Provisional rating inherited from stacked spline; inspect this mode separately.
+junction-color-cutout-spline	rust	inferred	5	5	5	5	5	5	Three color junction is clean at source size. Provisional rating inherited from stacked spline; inspect this mode separately.
+alpha-color-stacked-pixel	dotnet	inferred	2	3	2	2	4	3	Translucent band becomes opaque blue. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+alpha-color-stacked-pixel	rust	inferred	2	3	2	2	4	3	Translucent band becomes opaque blue. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+alpha-color-stacked-polygon	dotnet	inferred	2	3	2	2	5	5	Translucent band becomes opaque blue. Provisional rating inherited from stacked spline; inspect this mode separately.
+alpha-color-stacked-polygon	rust	inferred	2	3	2	2	5	5	Translucent band becomes opaque blue. Provisional rating inherited from stacked spline; inspect this mode separately.
+alpha-color-stacked-spline	dotnet	sheet	2	3	2	2	5	5	Translucent band becomes opaque blue.
+alpha-color-stacked-spline	rust	sheet	2	3	2	2	5	5	Translucent band becomes opaque blue.
+alpha-color-cutout-pixel	dotnet	inferred	2	3	2	2	4	3	Translucent band becomes opaque blue. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+alpha-color-cutout-pixel	rust	inferred	2	3	2	2	4	3	Translucent band becomes opaque blue. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+alpha-color-cutout-polygon	dotnet	sheet	2	3	2	2	4	3	Translucent band becomes opaque blue. Cutout polygon inspected on the comparison sheets.
+alpha-color-cutout-polygon	rust	sheet	2	3	2	2	5	4	Translucent band becomes opaque blue. Cutout polygon inspected on the comparison sheets.
+alpha-color-cutout-spline	dotnet	inferred	2	3	2	2	5	4	Translucent band becomes opaque blue. Provisional rating inherited from stacked spline; inspect this mode separately.
+alpha-color-cutout-spline	rust	inferred	2	3	2	2	5	4	Translucent band becomes opaque blue. Provisional rating inherited from stacked spline; inspect this mode separately.
+holes-color-stacked-pixel	dotnet	inferred	5	4	5	4	4	3	Ring opening and inner hole survive. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+holes-color-stacked-pixel	rust	inferred	5	4	5	4	4	3	Ring opening and inner hole survive. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+holes-color-stacked-polygon	dotnet	inferred	5	4	5	4	5	4	Ring opening and inner hole survive. Provisional rating inherited from stacked spline; inspect this mode separately.
+holes-color-stacked-polygon	rust	inferred	5	4	5	4	5	4	Ring opening and inner hole survive. Provisional rating inherited from stacked spline; inspect this mode separately.
+holes-color-stacked-spline	dotnet	sheet	5	4	5	4	5	5	Ring opening and inner hole survive.
+holes-color-stacked-spline	rust	sheet	5	4	5	4	5	5	Ring opening and inner hole survive.
+holes-color-cutout-pixel	dotnet	inferred	5	4	5	4	4	3	Ring opening and inner hole survive. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+holes-color-cutout-pixel	rust	inferred	5	4	5	4	4	3	Ring opening and inner hole survive. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+holes-color-cutout-polygon	dotnet	sheet	5	4	5	4	4	3	Ring opening and inner hole survive. Cutout polygon inspected on the comparison sheets.
+holes-color-cutout-polygon	rust	sheet	5	4	5	4	5	4	Ring opening and inner hole survive. Cutout polygon inspected on the comparison sheets.
+holes-color-cutout-spline	dotnet	inferred	5	4	5	4	5	4	Ring opening and inner hole survive. Provisional rating inherited from stacked spline; inspect this mode separately.
+holes-color-cutout-spline	rust	inferred	5	4	5	4	5	4	Ring opening and inner hole survive. Provisional rating inherited from stacked spline; inspect this mode separately.
+bands-color-stacked-pixel	dotnet	inferred	5	5	5	5	5	5	Flat vertical bands remain clean. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+bands-color-stacked-pixel	rust	inferred	5	5	5	5	5	5	Flat vertical bands remain clean. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+bands-color-stacked-polygon	dotnet	inferred	5	5	5	5	5	5	Flat vertical bands remain clean. Provisional rating inherited from stacked spline; inspect this mode separately.
+bands-color-stacked-polygon	rust	inferred	5	5	5	5	5	5	Flat vertical bands remain clean. Provisional rating inherited from stacked spline; inspect this mode separately.
+bands-color-stacked-spline	dotnet	sheet	5	5	5	5	5	5	Flat vertical bands remain clean.
+bands-color-stacked-spline	rust	sheet	5	5	5	5	5	5	Flat vertical bands remain clean.
+bands-color-cutout-pixel	dotnet	inferred	5	5	5	5	5	5	Flat vertical bands remain clean. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+bands-color-cutout-pixel	rust	inferred	5	5	5	5	5	5	Flat vertical bands remain clean. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+bands-color-cutout-polygon	dotnet	sheet	5	5	5	5	5	5	Flat vertical bands remain clean. Cutout polygon inspected on the comparison sheets.
+bands-color-cutout-polygon	rust	sheet	5	5	5	5	5	5	Flat vertical bands remain clean. Cutout polygon inspected on the comparison sheets.
+bands-color-cutout-spline	dotnet	inferred	5	5	5	5	5	5	Flat vertical bands remain clean. Provisional rating inherited from stacked spline; inspect this mode separately.
+bands-color-cutout-spline	rust	inferred	5	5	5	5	5	5	Flat vertical bands remain clean. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-color-stacked-pixel	dotnet	inferred	3	3	4	2	2	1	Noise becomes small flat patches; disc remains clear. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+noise-color-stacked-pixel	rust	inferred	3	3	4	2	2	1	Noise becomes small flat patches; disc remains clear. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+noise-color-stacked-polygon	dotnet	inferred	3	3	4	2	3	2	Noise becomes small flat patches; disc remains clear. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-color-stacked-polygon	rust	inferred	3	3	4	2	3	2	Noise becomes small flat patches; disc remains clear. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-color-stacked-spline	dotnet	sheet	3	3	4	2	3	2	Noise becomes small flat patches; disc remains clear.
+noise-color-stacked-spline	rust	sheet	3	3	4	2	3	2	Noise becomes small flat patches; disc remains clear.
+noise-color-cutout-pixel	dotnet	inferred	3	3	4	2	2	1	Noise becomes small flat patches; disc remains clear. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+noise-color-cutout-pixel	rust	inferred	3	3	4	2	2	1	Noise becomes small flat patches; disc remains clear. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+noise-color-cutout-polygon	dotnet	sheet	3	3	4	2	2	1	Noise becomes small flat patches; disc remains clear. .NET retains more coverage in this case.
+noise-color-cutout-polygon	rust	sheet	2	3	4	1	3	2	Noise becomes small flat patches; disc remains clear. Transparent gaps or light seams are visible in Rust.
+noise-color-cutout-spline	dotnet	inferred	3	3	4	2	3	2	Noise becomes small flat patches; disc remains clear. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-color-cutout-spline	rust	inferred	3	3	4	2	3	2	Noise becomes small flat patches; disc remains clear. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-bw-stacked-pixel	dotnet	inferred	5	4	5	4	4	3	Threshold retains disc and suppresses speckle. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+noise-bw-stacked-pixel	rust	inferred	5	4	5	4	4	3	Threshold retains disc and suppresses speckle. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+noise-bw-stacked-polygon	dotnet	inferred	5	4	5	4	5	5	Threshold retains disc and suppresses speckle. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-bw-stacked-polygon	rust	inferred	5	4	5	4	5	5	Threshold retains disc and suppresses speckle. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-bw-stacked-spline	dotnet	sheet	5	4	5	4	5	5	Threshold retains disc and suppresses speckle.
+noise-bw-stacked-spline	rust	sheet	5	4	5	4	5	5	Threshold retains disc and suppresses speckle.
+noise-bw-cutout-pixel	dotnet	inferred	5	4	5	4	4	3	Threshold retains disc and suppresses speckle. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+noise-bw-cutout-pixel	rust	inferred	5	4	5	4	4	3	Threshold retains disc and suppresses speckle. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+noise-bw-cutout-polygon	dotnet	sheet	5	4	5	4	4	3	Threshold retains disc and suppresses speckle. Cutout polygon inspected on the comparison sheets.
+noise-bw-cutout-polygon	rust	sheet	5	4	5	4	5	4	Threshold retains disc and suppresses speckle. Cutout polygon inspected on the comparison sheets.
+noise-bw-cutout-spline	dotnet	inferred	5	4	5	4	5	4	Threshold retains disc and suppresses speckle. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-bw-cutout-spline	rust	inferred	5	4	5	4	5	4	Threshold retains disc and suppresses speckle. Provisional rating inherited from stacked spline; inspect this mode separately.
+noise-adaptive	dotnet	sheet	2	2	5	3	5	4	Local threshold extracts a rim from the dark disc.
+noise-adaptive	rust	sheet	2	2	5	3	5	4	Local threshold extracts a rim from the dark disc.
+curves-color-stacked-pixel	dotnet	inferred	4	3	5	3	3	2	Crossing curves remain legible; width varies near crossings. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+curves-color-stacked-pixel	rust	inferred	4	3	5	3	3	2	Crossing curves remain legible; width varies near crossings. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+curves-color-stacked-polygon	dotnet	inferred	4	3	5	3	4	4	Crossing curves remain legible; width varies near crossings. Provisional rating inherited from stacked spline; inspect this mode separately.
+curves-color-stacked-polygon	rust	inferred	4	3	5	3	4	4	Crossing curves remain legible; width varies near crossings. Provisional rating inherited from stacked spline; inspect this mode separately.
+curves-color-stacked-spline	dotnet	sheet	4	3	5	3	5	4	Crossing curves remain legible; width varies near crossings.
+curves-color-stacked-spline	rust	sheet	4	3	5	3	5	4	Crossing curves remain legible; width varies near crossings.
+curves-color-cutout-pixel	dotnet	inferred	4	3	5	3	3	2	Crossing curves remain legible; width varies near crossings. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+curves-color-cutout-pixel	rust	inferred	4	3	5	3	3	2	Crossing curves remain legible; width varies near crossings. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+curves-color-cutout-polygon	dotnet	sheet	4	3	5	3	3	2	Crossing curves remain legible; width varies near crossings. Cutout polygon inspected on the comparison sheets.
+curves-color-cutout-polygon	rust	sheet	4	3	5	3	4	3	Crossing curves remain legible; width varies near crossings. Cutout polygon inspected on the comparison sheets.
+curves-color-cutout-spline	dotnet	inferred	4	3	5	3	4	3	Crossing curves remain legible; width varies near crossings. Provisional rating inherited from stacked spline; inspect this mode separately.
+curves-color-cutout-spline	rust	inferred	4	3	5	3	4	3	Crossing curves remain legible; width varies near crossings. Provisional rating inherited from stacked spline; inspect this mode separately.
+tiny-color-stacked-pixel	dotnet	inferred	3	3	5	3	5	4	Spline rounds the pixel diamond noticeably. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+tiny-color-stacked-pixel	rust	inferred	3	3	5	3	5	4	Spline rounds the pixel diamond noticeably. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+tiny-color-stacked-polygon	dotnet	inferred	3	3	5	3	5	5	Spline rounds the pixel diamond noticeably. Provisional rating inherited from stacked spline; inspect this mode separately.
+tiny-color-stacked-polygon	rust	inferred	3	3	5	3	5	5	Spline rounds the pixel diamond noticeably. Provisional rating inherited from stacked spline; inspect this mode separately.
+tiny-color-stacked-spline	dotnet	sheet	2	2	5	3	5	5	Spline rounds the pixel diamond noticeably.
+tiny-color-stacked-spline	rust	sheet	3	3	5	3	5	5	Spline rounds the pixel diamond noticeably.
+tiny-color-cutout-pixel	dotnet	inferred	3	3	5	3	5	4	Spline rounds the pixel diamond noticeably. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+tiny-color-cutout-pixel	rust	inferred	3	3	5	3	5	4	Spline rounds the pixel diamond noticeably. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+tiny-color-cutout-polygon	dotnet	sheet	5	5	5	5	5	4	Pixel staircase retained exactly; many line commands.
+tiny-color-cutout-polygon	rust	sheet	3	3	5	3	5	5	Polygon rounds the staircase and alters coverage.
+tiny-color-cutout-spline	dotnet	inferred	2	2	5	3	5	5	Spline rounds the pixel diamond noticeably. Provisional rating inherited from stacked spline; inspect this mode separately.
+tiny-color-cutout-spline	rust	inferred	3	3	5	3	5	5	Spline rounds the pixel diamond noticeably. Provisional rating inherited from stacked spline; inspect this mode separately.
+tiny-bw-stacked-pixel	dotnet	inferred	3	3	5	3	5	4	Small diamond is visibly rounded by spline fitting. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+tiny-bw-stacked-pixel	rust	inferred	3	3	5	3	5	4	Small diamond is visibly rounded by spline fitting. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+tiny-bw-stacked-polygon	dotnet	inferred	3	3	5	3	5	5	Small diamond is visibly rounded by spline fitting. Provisional rating inherited from stacked spline; inspect this mode separately.
+tiny-bw-stacked-polygon	rust	inferred	3	3	5	3	5	5	Small diamond is visibly rounded by spline fitting. Provisional rating inherited from stacked spline; inspect this mode separately.
+tiny-bw-stacked-spline	dotnet	sheet	2	2	5	3	5	5	Small diamond is visibly rounded by spline fitting.
+tiny-bw-stacked-spline	rust	sheet	3	3	5	3	5	5	Small diamond is visibly rounded by spline fitting.
+tiny-bw-cutout-pixel	dotnet	inferred	3	3	5	3	5	4	Small diamond is visibly rounded by spline fitting. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+tiny-bw-cutout-pixel	rust	inferred	3	3	5	3	5	4	Small diamond is visibly rounded by spline fitting. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+tiny-bw-cutout-polygon	dotnet	sheet	5	5	5	5	5	4	Pixel staircase retained exactly; many line commands.
+tiny-bw-cutout-polygon	rust	sheet	3	3	5	3	5	5	Polygon rounds the staircase and alters coverage.
+tiny-bw-cutout-spline	dotnet	inferred	2	2	5	3	5	5	Small diamond is visibly rounded by spline fitting. Provisional rating inherited from stacked spline; inspect this mode separately.
+tiny-bw-cutout-spline	rust	inferred	3	3	5	3	5	5	Small diamond is visibly rounded by spline fitting. Provisional rating inherited from stacked spline; inspect this mode separately.
+panorama-color-stacked-pixel	dotnet	inferred	5	5	5	5	4	4	Alternating bars retain placement. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+panorama-color-stacked-pixel	rust	inferred	5	5	5	5	4	4	Alternating bars retain placement. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+panorama-color-stacked-polygon	dotnet	inferred	5	5	5	5	4	4	Alternating bars retain placement. Provisional rating inherited from stacked spline; inspect this mode separately.
+panorama-color-stacked-polygon	rust	inferred	5	5	5	5	4	4	Alternating bars retain placement. Provisional rating inherited from stacked spline; inspect this mode separately.
+panorama-color-stacked-spline	dotnet	sheet	5	5	5	5	4	4	Alternating bars retain placement.
+panorama-color-stacked-spline	rust	sheet	5	5	5	5	4	4	Alternating bars retain placement.
+panorama-color-cutout-pixel	dotnet	inferred	5	5	5	5	4	4	Alternating bars retain placement. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+panorama-color-cutout-pixel	rust	inferred	5	5	5	5	4	4	Alternating bars retain placement. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+panorama-color-cutout-polygon	dotnet	sheet	5	5	5	5	4	4	Alternating bars retain placement. Cutout polygon inspected on the comparison sheets.
+panorama-color-cutout-polygon	rust	sheet	5	5	5	5	4	4	Alternating bars retain placement. Cutout polygon inspected on the comparison sheets.
+panorama-color-cutout-spline	dotnet	inferred	5	5	5	5	4	4	Alternating bars retain placement. Provisional rating inherited from stacked spline; inspect this mode separately.
+panorama-color-cutout-spline	rust	inferred	5	5	5	5	4	4	Alternating bars retain placement. Provisional rating inherited from stacked spline; inspect this mode separately.
+panorama-bw-stacked-pixel	dotnet	inferred	5	5	5	5	4	4	Bars remain intact after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+panorama-bw-stacked-pixel	rust	inferred	5	5	5	5	4	4	Bars remain intact after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+panorama-bw-stacked-polygon	dotnet	inferred	5	5	5	5	4	4	Bars remain intact after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately.
+panorama-bw-stacked-polygon	rust	inferred	5	5	5	5	4	4	Bars remain intact after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately.
+panorama-bw-stacked-spline	dotnet	sheet	5	5	5	5	4	4	Bars remain intact after thresholding.
+panorama-bw-stacked-spline	rust	sheet	5	5	5	5	4	4	Bars remain intact after thresholding.
+panorama-bw-cutout-pixel	dotnet	inferred	5	5	5	5	4	4	Bars remain intact after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+panorama-bw-cutout-pixel	rust	inferred	5	5	5	5	4	4	Bars remain intact after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+panorama-bw-cutout-polygon	dotnet	sheet	5	5	5	5	4	4	Bars remain intact after thresholding. Cutout polygon inspected on the comparison sheets.
+panorama-bw-cutout-polygon	rust	sheet	5	5	5	5	4	4	Bars remain intact after thresholding. Cutout polygon inspected on the comparison sheets.
+panorama-bw-cutout-spline	dotnet	inferred	5	5	5	5	4	4	Bars remain intact after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately.
+panorama-bw-cutout-spline	rust	inferred	5	5	5	5	4	4	Bars remain intact after thresholding. Provisional rating inherited from stacked spline; inspect this mode separately.
+forest-color-stacked-pixel	dotnet	inferred	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+forest-color-stacked-pixel	rust	inferred	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+forest-color-stacked-polygon	dotnet	inferred	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. Provisional rating inherited from stacked spline; inspect this mode separately.
+forest-color-stacked-polygon	rust	inferred	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. Provisional rating inherited from stacked spline; inspect this mode separately.
+forest-color-stacked-spline	dotnet	sheet	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost.
+forest-color-stacked-spline	rust	sheet	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost.
+forest-color-cutout-pixel	dotnet	inferred	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+forest-color-cutout-pixel	rust	inferred	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+forest-color-cutout-polygon	dotnet	sheet	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. .NET retains more coverage in this case.
+forest-color-cutout-polygon	rust	sheet	2	2	3	1	1	1	Texture becomes flat patches; fine fronds are lost. Transparent gaps or light seams are visible in Rust.
+forest-color-cutout-spline	dotnet	inferred	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. Provisional rating inherited from stacked spline; inspect this mode separately.
+forest-color-cutout-spline	rust	inferred	3	2	3	2	1	1	Texture becomes flat patches; fine fronds are lost. Provisional rating inherited from stacked spline; inspect this mode separately.
+forest-photo-color	dotnet	sheet	3	2	3	3	2	1	Coarse patches lose fine texture.
+forest-photo-color	rust	sheet	3	2	3	3	2	1	Coarse patches lose fine texture.
+forest-quant8-color	dotnet	sheet	2	2	3	2	1	1	Eight-color limit removes fine texture.
+forest-quant8-color	rust	sheet	2	2	3	2	1	1	Eight-color limit removes fine texture.
+forest-default-water	dotnet	sheet	2	2	3	2	2	2	Large flat regions discard most texture.
+forest-default-water	rust	sheet	2	2	3	2	2	2	Large flat regions discard most texture.
+luciano-color-stacked-pixel	dotnet	inferred	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+luciano-color-stacked-pixel	rust	inferred	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+luciano-color-stacked-polygon	dotnet	inferred	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. Provisional rating inherited from stacked spline; inspect this mode separately.
+luciano-color-stacked-polygon	rust	inferred	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. Provisional rating inherited from stacked spline; inspect this mode separately.
+luciano-color-stacked-spline	dotnet	sheet	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches.
+luciano-color-stacked-spline	rust	sheet	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches.
+luciano-color-cutout-pixel	dotnet	inferred	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+luciano-color-cutout-pixel	rust	inferred	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. Provisional rating inherited from stacked spline; inspect this mode separately. Pixel mode preserves lattice geometry.
+luciano-color-cutout-polygon	dotnet	sheet	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. .NET retains more coverage in this case.
+luciano-color-cutout-polygon	rust	sheet	3	3	4	2	1	1	Dog remains recognizable; grass and fur become patches. Transparent gaps or light seams are visible in Rust.
+luciano-color-cutout-spline	dotnet	inferred	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. Provisional rating inherited from stacked spline; inspect this mode separately.
+luciano-color-cutout-spline	rust	inferred	4	3	4	3	1	1	Dog remains recognizable; grass and fur become patches. Provisional rating inherited from stacked spline; inspect this mode separately.
+luciano-photo-color	dotnet	sheet	3	2	4	3	2	1	Dog is recognizable with flattened fur.
+luciano-photo-color	rust	sheet	3	2	4	3	2	1	Dog is recognizable with flattened fur.
+luciano-quant8-color	dotnet	sheet	2	2	2	2	1	1	Limited palette suppresses the dog's warm colors.
+luciano-quant8-color	rust	sheet	2	2	2	2	1	1	Limited palette suppresses the dog's warm colors.
+luciano-default-water	dotnet	sheet	3	2	3	2	3	2	Dog silhouette survives with limited facial detail.
+luciano-default-water	rust	sheet	3	2	3	2	3	2	Dog silhouette survives with limited facial detail.
+mark-bw-stacked-spline	potrace	sheet	4	4	5	4	5	5	Independent binary trace; see potrace sheets.
+text-bw-stacked-spline	potrace	sheet	5	4	5	4	5	4	Independent binary trace; see potrace sheets.
+scan-bw-stacked-spline	potrace	sheet	4	4	5	4	5	4	Independent binary trace; see potrace sheets.
+line-art-bw-stacked-spline	potrace	sheet	4	4	5	4	5	5	Independent binary trace; see potrace sheets.
+ring-bw-stacked-spline	potrace	sheet	5	4	5	4	5	5	Independent binary trace; see potrace sheets.
+checker-bw-stacked-spline	potrace	sheet	5	4	5	4	5	5	Independent binary trace; see potrace sheets.
+thin-bw-stacked-spline	potrace	sheet	4	4	5	3	4	3	Independent binary trace; see potrace sheets.
+noise-bw-stacked-spline	potrace	sheet	5	4	5	4	5	5	Independent binary trace; see potrace sheets.
+tiny-bw-stacked-spline	potrace	sheet	3	3	5	3	5	5	Independent binary trace; see potrace sheets.
+panorama-bw-stacked-spline	potrace	sheet	5	5	5	5	5	4	Independent binary trace; see potrace sheets.

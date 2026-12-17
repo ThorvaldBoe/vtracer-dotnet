@@ -1,0 +1,11 @@
+[package]
+name = "vtracer-audit"
+version = "0.1.0"
+edition = "2024"
+default-run = "vtracer-audit"
+
+[dependencies]
+vtracer = { path = "../.build/upstream/crates/vtracer" }
+resvg = { version = "=0.45.1", default-features = false }
+
+[workspace]

@@ -6,6 +6,7 @@ public enum Clustering { ColorCluster, Binary, Watershed }
 public enum Hierarchical { Stacked, Cutout }
 public enum FitMode { Pixel, Polygon, Spline }
 public enum Preset { Bw, Poster, Photo }
+public enum AlphaHandling { Legacy, Preserve }
 
 /// <summary>Fields that determine whether a cached segmentation can be reused.</summary>
 public readonly struct SegmentKey : IEquatable<SegmentKey>
@@ -19,6 +20,9 @@ public readonly struct SegmentKey : IEquatable<SegmentKey>
     public uint BinaryAdaptiveWindow { get; }
     public double BinaryAdaptiveT { get; }
     public uint WatershedDetail { get; }
+    public AlphaHandling AlphaHandling { get; }
+    public bool PreserveThinLines { get; }
+    public bool PreserveSmallShapes { get; }
 
     internal SegmentKey(Config config)
     {
@@ -31,6 +35,9 @@ public readonly struct SegmentKey : IEquatable<SegmentKey>
         BinaryAdaptiveWindow = config.BinaryAdaptiveWindow;
         BinaryAdaptiveT = config.BinaryAdaptiveT;
         WatershedDetail = config.WatershedDetail;
+        AlphaHandling = config.AlphaHandling;
+        PreserveThinLines = config.PreserveThinLines;
+        PreserveSmallShapes = config.PreserveSmallShapes;
     }
 
     public bool Equals(SegmentKey other) => Clustering == other.Clustering
@@ -41,12 +48,13 @@ public readonly struct SegmentKey : IEquatable<SegmentKey>
         && BinaryAdaptive == other.BinaryAdaptive
         && BinaryAdaptiveWindow == other.BinaryAdaptiveWindow
         && BinaryAdaptiveT == other.BinaryAdaptiveT
-        && WatershedDetail == other.WatershedDetail;
+        && WatershedDetail == other.WatershedDetail && AlphaHandling == other.AlphaHandling
+        && PreserveThinLines == other.PreserveThinLines && PreserveSmallShapes == other.PreserveSmallShapes;
 
     public override bool Equals(object? obj) => obj is SegmentKey other && Equals(other);
     public override int GetHashCode() => HashCode.Combine(
         HashCode.Combine(Clustering, ColorPrecision, LayerDifference, FilterSpeckle),
-        HashCode.Combine(BinaryThreshold, BinaryAdaptive, BinaryAdaptiveWindow, BinaryAdaptiveT), WatershedDetail);
+        HashCode.Combine(BinaryThreshold, BinaryAdaptive, BinaryAdaptiveWindow, BinaryAdaptiveT), WatershedDetail, AlphaHandling, PreserveThinLines, PreserveSmallShapes);
     public static bool operator ==(SegmentKey left, SegmentKey right) => left.Equals(right);
     public static bool operator !=(SegmentKey left, SegmentKey right) => !left.Equals(right);
 }
@@ -74,6 +82,10 @@ public sealed class Config
     public uint BinaryAdaptiveWindow { get; set; }
     public double BinaryAdaptiveT { get; set; } = 15.0;
     public uint WatershedDetail { get; set; } = 128;
+    public AlphaHandling AlphaHandling { get; set; } = AlphaHandling.Legacy;
+    public bool PreserveThinLines { get; set; }
+    public bool PreserveSmallShapes { get; set; }
+    public bool FitGradients { get; set; }
 
     public static Config FromPreset(Preset preset) => preset switch
     {
@@ -95,23 +107,37 @@ public sealed class Config
     /// <summary>Assembles the currently ported stages into a runnable pipeline.</summary>
     public Pipeline Build()
     {
+        if (FitGradients && (Clustering != Clustering.ColorCluster ||
+            Palette.Count > 0 || MaxColors.HasValue || Simplify is > 0))
+            throw VTracerException.Unsupported("gradient fitting requires color clustering without palette, color limits or curve simplification");
         IFrontend frontend = Clustering switch
         {
             Clustering.Binary => new BinaryFrontend
             {
                 Threshold = BinaryAdaptive ? new Threshold.Adaptive(BinaryAdaptiveWindow, BinaryAdaptiveT)
                     : new Threshold.Fixed(BinaryThreshold),
-                MinArea = SpeckleArea,
+                MinArea = PreserveThinLines || PreserveSmallShapes ? 0 : SpeckleArea,
             },
             Clustering.ColorCluster => new ColorClusterFrontend
             {
                 ColorPrecisionLoss = 8 - this.ColorPrecision,
                 LayerDifference = this.LayerDifference,
-                GoodMinArea = SpeckleArea,
+                GoodMinArea = PreserveSmallShapes ? 0 : SpeckleArea,
             },
-            Clustering.Watershed => new WatershedFrontend { Detail = WatershedDetail, MinArea = checked((int)SpeckleArea) },
+            Clustering.Watershed => new WatershedFrontend { Detail = WatershedDetail, MinArea = PreserveSmallShapes ? 0 : checked((int)SpeckleArea) },
             _ => throw VTracerException.Unsupported($"clustering mode {Clustering}"),
         };
+        if (AlphaHandling == AlphaHandling.Preserve)
+        {
+            if (Clustering != Clustering.ColorCluster || Hierarchical != Hierarchical.Stacked ||
+                Palette.Count > 0 || MaxColors.HasValue)
+                throw VTracerException.Unsupported("alpha preservation requires stacked, unquantized color clustering");
+            frontend = new AlphaPreservingFrontend(frontend, ColorPrecision);
+        }
+        if (PreserveThinLines && (Clustering != Clustering.Binary || Simplify is > 0))
+            throw VTracerException.Unsupported("thin-line preservation requires binary clustering without curve simplification");
+        if (PreserveSmallShapes && (Hierarchical != Hierarchical.Stacked || PreserveThinLines || Simplify is > 0))
+            throw VTracerException.Unsupported("small-shape preservation requires stacked tracing without curve simplification");
         IColorFitter[] fitters = Palette.Count > 0
             ? [new FixedPalette(Palette), new MergeAdjacent()]
             : MaxColors.HasValue
@@ -125,15 +151,18 @@ public sealed class Config
             Relative = Optimize != 0,
             Shorthands = Optimize > 1,
             Precision = PathPrecision,
+            WriteAlpha = AlphaHandling == AlphaHandling.Preserve,
         };
         var fitParams = FitParams.FromDegrees(CornerThreshold, LengthThreshold, MaxIterations, SpliceThreshold);
         ICurvePass[] curvePasses = Simplify is > 0
             ? [new SimplifyCurves(Simplify.Value, fitParams.CornerThresholdRadians)]
             : [];
-        var mergeDifference = Clustering == Clustering.Watershed
+        var mergeDifference = PreserveThinLines ? 0 : Clustering == Clustering.Watershed
             ? (int)Math.Max((255L - WatershedDetail) / 8, 2)
             : LayerDifference;
-        return new Pipeline(frontend, fitters, Mode, fitParams, curvePasses, optimizers, writer, Hierarchical, mergeDifference);
+        return new Pipeline(frontend, fitters, PreserveThinLines && Mode != FitMode.Pixel ? FitMode.Polygon : Mode,
+            fitParams, curvePasses, optimizers, writer, PreserveThinLines ? Hierarchical.Cutout : Hierarchical, mergeDifference,
+            fitGradients: FitGradients, preserveSmallShapes: PreserveSmallShapes);
     }
 
     public static Clustering ParseClustering(string value) => value switch

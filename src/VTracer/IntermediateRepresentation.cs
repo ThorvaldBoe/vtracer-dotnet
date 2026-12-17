@@ -8,6 +8,13 @@ public readonly record struct Paint(Color Color)
     public static Paint Solid(Color color) => new(color);
 }
 
+/// <summary>An opaque two-stop gradient in document coordinates.</summary>
+public abstract record GradientPaint(Color StartColor, Color EndColor);
+public sealed record LinearGradientPaint(PointF64 Start, PointF64 End, Color StartColor, Color EndColor)
+    : GradientPaint(StartColor, EndColor);
+public sealed record RadialGradientPaint(PointF64 Center, double Radius, Color StartColor, Color EndColor)
+    : GradientPaint(StartColor, EndColor);
+
 /// <summary>A drawing command whose coordinates are in full document space.</summary>
 public abstract record PathCmd
 {
@@ -44,6 +51,7 @@ public sealed class MultiPath
 public sealed record Shape
 {
     public Paint Paint { get; set; }
+    public GradientPaint? Gradient { get; init; }
     public MultiPath Path { get; set; }
     public Shape(Paint paint, MultiPath path)
     {
